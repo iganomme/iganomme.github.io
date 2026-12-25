@@ -186,6 +186,10 @@ body[data-page=suguvosa] #hp{padding-top:0;grid-column:2}
 @media(max-width:720px){#ck .ct{display:grid;grid-template-columns:minmax(0,1fr) auto}#ck .ct #ci{grid-area:1/1;width:100%;max-width:none}#ck .ct #cfs{grid-area:1/2;margin:0}#ck .ct #cx{grid-area:1/2}#ck #cf{top:58px;right:10px}#ckt{grid-area:2/1}#ckv{grid-area:2/2}#ckt>summary{padding-left:9px;font-size:15px}#ckt>div{max-height:60vh}}
 #ck #cf{z-index:12}
 
+footer.slim{padding:0;margin:0}footer.slim .in{display:flex;grid-template-columns:none;gap:8px;padding-block:0;justify-content:center}.tip{position:relative}.tip button{border:0;background:none;color:inherit;font:600 15px/1 "Source Sans 3",sans-serif;min-height:38px;padding:0 14px;cursor:help;text-decoration:underline dotted;text-underline-offset:4px}.tip p{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);width:min(380px,calc(100vw - 24px));margin:0;padding:12px 15px;border-radius:6px;background:light-dark(#fffdfb,#1f1217);color:var(--ink);box-shadow:0 6px 28px #0008;font-size:15px;line-height:1.45;visibility:hidden;opacity:0;transition:opacity .15s;z-index:20}.tip:hover p,.tip:focus-within p{visibility:visible;opacity:1}
+@media(max-width:720px){.tip{position:static}footer.slim .in{position:relative;padding-inline:0}.tip p{left:12px;transform:none}}
+body[data-page=sugupuu] #ck.emb{height:max(480px,calc(100dvh - 134px))}@media(max-width:720px){body[data-page=sugupuu] #ck.emb{height:max(440px,calc(100dvh - 209px))}}
+
 /* Ajakaart */
 #map .in{max-width:min(1380px,96vw)}#map .in>p[data-p]{max-width:70ch}
 #tm{margin-top:16px;--card:light-dark(#fffdfb,#1f1217)}
