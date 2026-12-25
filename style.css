@@ -179,6 +179,8 @@ body[data-page=suguvosa] #hp{padding-top:0;grid-column:2}
 @media(max-width:720px){#ckv summary{padding:0 10px;font-size:15px}#ckv>div{position:fixed;left:10px;right:10px;top:auto;width:auto}}
 #why{display:block;padding-block:0 30px}#why details{border-top:1px solid var(--line);max-width:760px}#why details:last-child{border-bottom:1px solid var(--line)}#why summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;padding:6px 2px}#why summary::-webkit-details-marker{display:none}#why summary::after{content:"+";font-size:28px;line-height:1;color:var(--red)}#why details[open] summary::after{content:"−"}#why summary h3{margin:0}#why details p:last-child{padding-bottom:12px}
 
+.alt{border:2px dashed #c3172b;border-radius:6px;padding:12px 16px 14px;margin:16px 0;max-width:66ch}.alt h2,#ck .alt h3{font-size:19px;margin:0 0 6px;color:#c3172b}.alt ul{margin:0;padding-left:19px}.alt li{margin:6px 0 0;line-height:1.45}#ck .alt{padding:10px 13px 12px;margin:12px 0;font-size:16px}#ck .alt h3{font-size:16px}
+
 /* Ajakaart */
 #map .in{max-width:min(1380px,96vw)}#map .in>p[data-p]{max-width:70ch}
 #tm{margin-top:16px;--card:light-dark(#fffdfb,#1f1217)}
