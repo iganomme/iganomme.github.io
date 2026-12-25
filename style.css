@@ -237,3 +237,4 @@ body[data-page=sugupuu] #ck.emb{height:max(480px,calc(100dvh - 134px))}@media(ma
 .mln{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 15px/1 "Source Sans 3",sans-serif;color:#333;text-shadow:0 0 3px #fff,0 0 3px #fff}.mln.w{color:#123f57;font-style:italic;text-shadow:none}
 #tmsea button+button{margin-left:14px}
 #tmsea button+button{margin-left:0}#tmsea>div{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:3px}@media(max-width:760px){#tmsea{font-size:14px;margin-top:6px;padding-top:6px}#tmsea button{font-size:14px}}
+.k-r{--c:#8a5a00}
