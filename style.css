@@ -181,6 +181,11 @@ body[data-page=suguvosa] #hp{padding-top:0;grid-column:2}
 
 .alt{border:2px dashed #c3172b;border-radius:6px;padding:12px 16px 14px;margin:16px 0;max-width:66ch}.alt h2,#ck .alt h3{font-size:19px;margin:0 0 6px;color:#c3172b}.alt ul{margin:0;padding-left:19px}.alt li{margin:6px 0 0;line-height:1.45}#ck .alt{padding:10px 13px 12px;margin:12px 0;font-size:16px}#ck .alt h3{font-size:16px}
 
+#ckt{position:relative;flex:none;min-width:0}#ckt>summary{list-style:none;cursor:pointer;height:44px;display:flex;align-items:center;gap:8px;padding:0 32px 0 12px;border-radius:4px;background:#fff;color:#1c1418;font-weight:600;font-size:16px;position:relative}#ckt>summary::-webkit-details-marker{display:none}#ckt>summary::after{content:"";position:absolute;right:14px;top:16px;width:7px;height:7px;border:solid #8f0f20;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}#ckt>summary span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ckt svg{width:20px;height:20px;flex:none}
+#ckt>div{position:absolute;left:0;top:50px;width:min(330px,calc(100vw - 20px));max-height:min(560px,70vh);overflow:auto;background:light-dark(#fffdfb,#1f1217);color:var(--ink);border-radius:6px;box-shadow:0 6px 28px #0007;padding:8px;z-index:9}#cn h3{font-size:15px;color:var(--soft);margin:8px 8px 2px}#ck #cn button{display:flex;gap:10px;align-items:center;width:100%;min-height:42px;border:0;border-radius:4px;background:none;color:var(--ink);text-align:left;padding:4px 8px;font-weight:600}#cn button span{flex:1;display:flex;justify-content:space-between;gap:10px}#cn small{font-weight:400;color:var(--soft)}#ck #cn button:hover{background:var(--tint)}#ck #cn [aria-pressed=true]{background:#c3172b;color:#fff}#cn [aria-pressed=true] small{color:#fff}#ck .ct{padding-bottom:8px}#cfs{margin-left:auto}
+@media(max-width:720px){#ck .ct{display:grid;grid-template-columns:minmax(0,1fr) auto}#ck .ct #ci{grid-area:1/1;width:100%;max-width:none}#ck .ct #cfs{grid-area:1/2;margin:0}#ck .ct #cx{grid-area:1/2}#ck #cf{top:58px;right:10px}#ckt{grid-area:2/1}#ckv{grid-area:2/2}#ckt>summary{padding-left:9px;font-size:15px}#ckt>div{max-height:60vh}}
+#ck #cf{z-index:12}
+
 /* Ajakaart */
 #map .in{max-width:min(1380px,96vw)}#map .in>p[data-p]{max-width:70ch}
 #tm{margin-top:16px;--card:light-dark(#fffdfb,#1f1217)}
