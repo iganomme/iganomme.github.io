@@ -162,3 +162,14 @@ body[data-page=suguvosa] #hp{padding-top:0;grid-column:2}
 .lin{border-left:0}.lin li{padding-bottom:28px}.lin li::after{content:"";position:absolute;left:-2px;top:10px;bottom:-10px;border-left:5px solid var(--red)}.lin li.sp::after{border-left-style:dotted}.lin li:last-child::after{display:none}.lin li::before{left:-9px;z-index:1}
 .lin b{display:inline-block}.lin em.tag{font-style:normal;vertical-align:3px}.lin i{display:block;margin-top:10px;font-size:15px;color:var(--soft)}.lin li.sp b{font-size:20px}
 #ck.emb{height:max(560px,calc(100dvh - 78px))}@media(max-width:720px){#ck.emb{height:max(480px,calc(100dvh - 172px))}}
+
+/* suguvõsa värvirõngad vappide asemel */
+.br .rt{stroke-width:5;stroke-dasharray:none;opacity:.95}
+.ch svg{width:20px;height:20px;flex:none}.hx svg{width:18px;height:18px}
+.chw{position:relative}
+.ch{scrollbar-width:thin;scrollbar-color:#ffffff66 transparent}
+.ch::-webkit-scrollbar{height:6px}.ch::-webkit-scrollbar-thumb{background:#ffffff66;border-radius:3px}
+.chw>.na{position:absolute;top:0;bottom:0;width:40px;min-height:0;z-index:5;border:0;border-radius:0;padding:0;color:#fff;font:700 26px/1 "Familjen Grotesk",sans-serif;cursor:pointer}
+.chw>.na.l{left:0;background:linear-gradient(90deg,#8f0f20 55%,rgba(143,15,32,0))}
+.chw>.na.r{right:0;background:linear-gradient(270deg,#8f0f20 55%,rgba(143,15,32,0))}
+.chw>.na[hidden]{display:none!important}
