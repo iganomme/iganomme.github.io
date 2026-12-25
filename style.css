@@ -173,6 +173,11 @@ body[data-page=suguvosa] #hp{padding-top:0;grid-column:2}
 .chw>.na.l{left:0;background:linear-gradient(90deg,#8f0f20 55%,rgba(143,15,32,0))}
 .chw>.na.r{right:0;background:linear-gradient(270deg,#8f0f20 55%,rgba(143,15,32,0))}
 .chw>.na[hidden]{display:none!important}
+#ckv{position:relative;flex:none}#ckv summary{list-style:none;cursor:pointer;height:44px;line-height:44px;padding:0 14px;border-radius:4px;background:#fff;color:#8f0f20;font-weight:600;font-size:16px;white-space:nowrap}#ckv summary::-webkit-details-marker{display:none}#ckv[open] summary{background:#ffd23f;color:#1c1418}
+#ckv>div{position:absolute;right:0;top:50px;width:min(330px,calc(100vw - 20px));background:light-dark(#fffdfb,#1f1217);color:var(--ink);border-radius:6px;box-shadow:0 6px 28px #0007;padding:8px;z-index:9}#ckv label{display:flex;gap:11px;align-items:flex-start;min-height:44px;padding:9px 8px;border-radius:4px;cursor:pointer;line-height:1.3}#ckv label:hover{background:var(--tint)}#ck #ckv input{flex:none;width:21px;height:21px;margin:1px 0 0;accent-color:#c3172b}#ckv small{display:block;color:var(--soft);font-size:14px}#ckv p{margin:6px 8px;font-size:15px;color:var(--soft)}#ckv p:empty{display:none}#ck #ckr{width:100%;min-height:44px;border:2px solid #c3172b;border-radius:4px;background:none;color:#c3172b;font-weight:600}
+.rq{font-size:14px;color:var(--soft);margin:6px 0 0}#ck .ks small{display:block;color:#c3172b;font-size:14px;line-height:1.1}
+@media(max-width:720px){#ckv summary{padding:0 10px;font-size:15px}#ckv>div{position:fixed;left:10px;right:10px;top:auto;width:auto}}
+#why{display:block;padding-block:0 30px}#why details{border-top:1px solid var(--line);max-width:760px}#why details:last-child{border-bottom:1px solid var(--line)}#why summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;padding:6px 2px}#why summary::-webkit-details-marker{display:none}#why summary::after{content:"+";font-size:28px;line-height:1;color:var(--red)}#why details[open] summary::after{content:"−"}#why summary h3{margin:0}#why details p:last-child{padding-bottom:12px}
 
 /* Ajakaart */
 #map .in{max-width:min(1380px,96vw)}#map .in>p[data-p]{max-width:70ch}
@@ -202,3 +207,10 @@ body[data-page=suguvosa] #hp{padding-top:0;grid-column:2}
 @media(max-width:760px){.tmw{height:min(86vh,760px)}.tmcard{left:8px;top:8px;width:calc(100% - 136px);padding:9px 12px 10px}.tmcard h3{font-size:21px;margin-bottom:2px}.tmcard p{font-size:15px;line-height:1.32}.tmtools{right:8px;top:8px}.tmm>summary{padding:0 11px;font-size:15px}.tmbar{left:8px;right:8px;bottom:8px;gap:6px;padding:6px}.tmtr{overflow-x:auto}.tmtr button{flex:none;width:106px}#tmpl{width:46px}#tmx{left:8px;right:8px;bottom:98px;width:auto;max-height:46%;padding:11px 14px 13px}#tmg .leaflet-bottom{bottom:104px}}
 @media(min-width:761px){#tmg .leaflet-bottom{bottom:92px}#tmg .leaflet-left{left:4px}}
 @media(prefers-reduced-motion:reduce){.jrn,.mk.new .g{animation:none}}
+
+#tmmode{display:grid;flex:none;border:2px solid var(--red);border-radius:6px;overflow:hidden}#tmmode button{border:0;background:none;color:var(--red);font:600 15px/1 "Source Sans 3",sans-serif;padding:0 13px;min-height:33px;cursor:pointer}#tmmode button[aria-pressed=true]{background:var(--red);color:var(--bg)}
+.tmtr button.q::after{border-style:dashed;border-color:var(--red)}.tmtr button.q.dn::after,.tmtr button.q[aria-pressed=true]::after{background:var(--card)}.tmtr button.q.dn::before,.tmtr button.q[aria-pressed=true]::before{background:repeating-linear-gradient(90deg,var(--red) 0 6px,transparent 6px 12px)}.tmtr button.q:first-child[aria-pressed=true]::before{background:var(--line)}
+.tmcard a{display:inline-block;margin-top:6px;font-weight:600;color:var(--blue)}.mk.hot .g{box-shadow:0 0 0 4px #ffd23f,0 1px 6px #0007}
+#tmx dl{margin:10px 0 0;display:grid;gap:7px;border-top:1px solid var(--line);padding-top:9px;font-size:15px;line-height:1.35}#tmx dt{font-weight:700;color:var(--soft)}#tmx dd{margin:0}#tmx dd a{color:var(--blue)}
+@media(max-width:760px){#tmmode button{padding:0 8px;font-size:14px}}
+#tmx .im img{display:block;width:100%;height:auto;border-radius:4px;margin-top:10px;border:1px solid var(--line)}
