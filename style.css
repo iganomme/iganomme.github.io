@@ -238,3 +238,5 @@ body[data-page=sugupuu] #ck.emb{height:max(480px,calc(100dvh - 134px))}@media(ma
 #tmsea button+button{margin-left:14px}
 #tmsea button+button{margin-left:0}#tmsea>div{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:3px}@media(max-width:760px){#tmsea{font-size:14px;margin-top:6px;padding-top:6px}#tmsea button{font-size:14px}}
 .k-r{--c:#8a5a00}
+
+#tmx .im small{display:block;font-size:13px;line-height:1.35;color:var(--soft);margin-top:4px}
