@@ -225,3 +225,9 @@ body[data-page=sugupuu] #ck.emb{height:max(480px,calc(100dvh - 134px))}@media(ma
 #tmx dl{margin:10px 0 0;display:grid;gap:7px;border-top:1px solid var(--line);padding-top:9px;font-size:15px;line-height:1.35}#tmx dt{font-weight:700;color:var(--soft)}#tmx dd{margin:0}#tmx dd a{color:var(--blue)}
 @media(max-width:760px){#tmmode button{padding:0 8px;font-size:14px}}
 #tmx .im img{display:block;width:100%;height:auto;border-radius:4px;margin-top:10px;border:1px solid var(--line)}
+#tmr{display:flex;align-items:center;gap:9px;height:44px;padding:0 14px;border-radius:8px;background:var(--card);color:var(--ink);box-shadow:0 2px 14px #0003;font-weight:600;font-size:16px;cursor:pointer;white-space:nowrap}#tmr[hidden]{display:none}#tmr input{width:20px;height:20px;margin:0;accent-color:var(--red)}
+.rgk{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 14px/1 "Source Sans 3",sans-serif;color:#173a7a;background:#fffdfb;border-radius:10px;padding:4px 8px;box-shadow:0 1px 4px #0005}.rgk.mv{color:#fffdfb;background:#c3172b}
+@media(max-width:760px){#tmr{padding:0 9px;font-size:14px;gap:6px}}
+@media(max-width:760px){#tmr i{display:none}}
+#tmr i{font-style:normal}
+@media(max-width:760px){#tmr i{display:none}}
