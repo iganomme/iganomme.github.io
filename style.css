@@ -159,3 +159,6 @@ body[data-page=suguvosa] #hp{padding-top:0;grid-column:2}
 @media(max-width:720px){#ck.emb{height:max(480px,calc(100dvh - 190px))}.txt .ways{grid-template-columns:minmax(0,1fr)}.cb button{padding:5px 9px;font-size:15px}}
 @media(max-width:720px){.cb{flex-wrap:nowrap;overflow-x:auto;right:0;left:0;max-width:none;padding:0 10px;scrollbar-width:none}.cb button{flex:none}}
 .hx .tag{flex:none;margin-left:0}
+.lin{border-left:0}.lin li{padding-bottom:28px}.lin li::after{content:"";position:absolute;left:-2px;top:10px;bottom:-10px;border-left:5px solid var(--red)}.lin li.sp::after{border-left-style:dotted}.lin li:last-child::after{display:none}.lin li::before{left:-9px;z-index:1}
+.lin b{display:inline-block}.lin em.tag{font-style:normal;vertical-align:3px}.lin i{display:block;margin-top:10px;font-size:15px;color:var(--soft)}.lin li.sp b{font-size:20px}
+#ck.emb{height:max(560px,calc(100dvh - 78px))}@media(max-width:720px){#ck.emb{height:max(480px,calc(100dvh - 172px))}}
