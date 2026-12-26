@@ -240,3 +240,10 @@ body[data-page=sugupuu] #ck.emb{height:max(480px,calc(100dvh - 134px))}@media(ma
 .k-r{--c:#8a5a00}
 
 #tmx .im small{display:block;font-size:13px;line-height:1.35;color:var(--soft);margin-top:4px}
+
+.sr.plain{grid-template-columns:minmax(0,1fr)}
+.sr p,.frames{overflow-wrap:anywhere}
+.frames{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:.45rem 0}
+.frames small{color:var(--soft);font-size:.92em;margin-right:.35rem}
+.frames a{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:6px 9px;background:var(--tint);line-height:1.35}
+.frames a:hover,.frames a:focus-visible{border-color:currentColor}

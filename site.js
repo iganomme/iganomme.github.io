@@ -5,7 +5,21 @@ const ok=u=>/^https?:\/\//.test(u||''),who=i=>'inimene.html?id='+encodeURICompon
 const rich=s=>h(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[\[(\w+)\|([^\]]+)\]\]/g,(_,i,t)=>P[i]?`<a href="${who(i)}">${t}</a>`:t);
 const tag=c=>c?`<span class="tag c${['Tõestatud','Tõenäoline','Jälg','Oletus','Perekonnalt'].indexOf(c)}">${h(c)}</span>`:'';
 const im=(s,alt,w=900)=>`<img loading="lazy" decoding="async" src="${PIC(s,w)}" alt="${h(alt)}">`;
-const src=x=>x.source||x.url?`<p class="src">Allikas: ${ok(x.url)?`<a href="${h(x.url)}" target="_blank" rel="noopener">${h(x.source||x.url)}</a>`:h(x.source)}</p>`:'';
+// A citation may cover several volumes. Keep the primary URL for older clients.
+function citation(label,url,frames){
+ const title=h(label||url||'');
+ if(!frames?.length)return ok(url)?`<a href="${h(url)}" target="_blank" rel="noopener">${title}</a>`:title;
+ const groups=new Map();
+ for(const ref of frames){
+  const pos=ref.lastIndexOf(':'),book=ref.slice(0,pos),num=ref.slice(pos+1);
+  if(pos<=0||!/^\d+$/.test(num))continue;
+  if(!groups.has(book))groups.set(book,[]);
+  const href='https://www.ra.ee/dgs/_purl.php?shc='+encodeURIComponent(book)+':'+num;
+  groups.get(book).push(`<a href="${h(href)}" target="_blank" rel="noopener" aria-label="Ava Saagas: ${h(book)}, kaader ${num}">Kaader ${num} ↗</a>`);
+ }
+ return title+[...groups].map(([book,links])=>`<span class="frames"><small>${h(book)}</small>${links.join(' ')}</span>`).join('');
+}
+const src=x=>x.source||x.url?`<p class="src">Allikas: ${citation(x.source,x.url,x.frames)}</p>`:'';
 const entry=x=>`<article class="it"><h4>${h(x.title)}${x.date?` <span class="d">· ${h(x.date)}</span>`:''}${tag(x.conf)}</h4>${x.text?`<p style="white-space:pre-line">${rich(x.text)}</p>`:''}${x.img&&!(P[x.person]?.pic&&x.img.endsWith(P[x.person].pic.f))?`<a href="${PIC(x.img,2400)}" target="_blank" rel="noopener">${im(x.img,'Skaneering: '+x.title,1400)}</a>`:''}${src(x)}</article>`;
 const yr=p=>+p.y1||9999,link=i=>`<a href="${who(i)}">${h(P[i].name)}${P[i].years?` <small class="none">${h(P[i].years)}</small>`:''}</a>`;
 const page=document.body.dataset.page;
@@ -28,12 +42,12 @@ if(page==='fotod'){
  const c=(f,x)=>`<figure><a href="${/^https:/.test(x.img)?h(x.u):PIC(x.img,2400)}" target="_blank" rel="noopener">${im(x.img,x.t)}</a><figcaption><b>${h(x.t)}</b>${rich(x.d)}<br><a href="${h(x.u)}" target="_blank" rel="noopener">${h(x.r)}</a></figcaption></figure>`;
  $('g1').innerHTML=D.photos.filter(x=>x.p===1).map(x=>c(0,x)).join('');$('g2').innerHTML=D.photos.filter(x=>!x.p).map(x=>c(0,x)).join('');$('g3').innerHTML=D.photos.filter(x=>x.p===2).map(x=>c(0,x)).join('')}
 if(page==='allikad'){
- const rows=[...I.filter(x=>x.source||x.url).map(x=>({t:x.title,d:x.date,s:x.source,u:x.url,i:x.img,w:x.person})),...D.photos.map(x=>({t:x.t,s:x.r,u:x.u,i:x.img,g:/^https:/.test(x.img)?'Wikimedia Commons':'Rahvusarhiivi fotod'})),...D.site.links.rows.flatMap(r=>r.v).filter(v=>ok(v.u)).map(v=>({t:v.t.replace(/\[\[\w+\|([^\]]+)\]\]/g,'$1').replace(/\*\*/g,''),d:v.d,s:v.s,u:v.u,i:v.i}))];
+ const rows=[...I.filter(x=>x.source||x.url).map(x=>({t:x.title,d:x.date,s:x.source,u:x.url,i:x.img,w:x.person,frames:x.frames})),...D.photos.map(x=>({t:x.t,s:x.r,u:x.u,i:x.img,g:/^https:/.test(x.img)?'Wikimedia Commons':'Rahvusarhiivi fotod'})),...D.site.links.rows.flatMap(r=>r.v).filter(v=>ok(v.u)).map(v=>({t:v.t.replace(/\[\[\w+\|([^\]]+)\]\]/g,'$1').replace(/\*\*/g,''),d:v.d,s:v.s,u:v.u,i:v.i}))];
  const key=r=>{if(r.g)return r.g;const s=(r.s||'')+' '+decodeURIComponent((r.u||'').split('shc=')[1]||''),m=/\b(?:EAA|ERA|TLA|EFA|LAMA)\.[\dIVX]+[\w.\-]*?\d(?=[:,;\s)]|$)/.exec(s)||/\bERA II \d+/.exec(s)||/\bRKM II \d+/.exec(s);if(m)return m[0];try{return new URL(r.u).hostname.replace('www.','')}catch{return'Muud allikad'}};
  const G={};rows.forEach(r=>(G[key(r)]=G[key(r)]||[]).push(r));
  const draw=()=>{const q=$('q').value.trim().toLowerCase(),o=$('o').checked;let n=0;
- $('list').innerHTML=Object.keys(G).sort((a,b)=>G[b].length-G[a].length||a.localeCompare(b)).map(k=>{const a=G[k].filter(r=>(!o||r.i)&&(k+' '+r.t+' '+(r.s||'')+' '+(r.d||'')+' '+(P[r.w]?.name||'')).toLowerCase().includes(q));if(!a.length)return'';n+=a.length;const nm=D.books[k];
- return `<details${q?' open':''}><summary>${h(nm?nm:k)} <small>${nm?h(k)+' · ':''}${a.length}</small></summary>${a.map(r=>`<div class="sr"><div>${r.i?`<a href="${PIC(r.i,2400)}" target="_blank" rel="noopener">${im(r.i,'Skaneering: '+r.t,400)}</a>`:''}</div><div><b>${h(r.t)}</b>${r.d?` · ${h(r.d)}`:''}${P[r.w]?`<p>Isik: <a href="${who(r.w)}">${h(P[r.w].name)}</a></p>`:''}<p>${ok(r.u)?`<a href="${h(r.u)}" target="_blank" rel="noopener">${h(r.s||r.u)}</a>`:h(r.s)}</p></div></div>`).join('')}</details>`}).join('');$('cnt').textContent=n+' viidet'};
+ $('list').innerHTML=Object.keys(G).sort((a,b)=>G[b].length-G[a].length||a.localeCompare(b)).map(k=>{const a=G[k].filter(r=>(!o||r.i)&&(k+' '+(r.frames||[]).join(' ')+' '+r.t+' '+(r.s||'')+' '+(r.d||'')+' '+(P[r.w]?.name||'')).toLowerCase().includes(q));if(!a.length)return'';n+=a.length;const nm=D.books[k];
+ return `<details${q?' open':''}><summary>${h(nm?nm:k)} <small>${nm?h(k)+' · ':''}${a.length}</small></summary>${a.map(r=>`<div class="sr${r.i?'':' plain'}">${r.i?`<div><a href="${PIC(r.i,2400)}" target="_blank" rel="noopener">${im(r.i,'Skaneering: '+r.t,400)}</a></div>`:''}<div><b>${h(r.t)}</b>${r.d?` · ${h(r.d)}`:''}${P[r.w]?`<p>Isik: <a href="${who(r.w)}">${h(P[r.w].name)}</a></p>`:''}<p>${citation(r.s,r.u,r.frames)}</p></div></div>`).join('')}</details>`}).join('');$('cnt').textContent=n+(n===1?' viide':' viidet')};
  $('q').oninput=$('o').onchange=draw;draw()}
 if($('folk'))$('folk').innerHTML=I.filter(x=>x.kind==='Lugu'&&!x.read&&!['i08','i16','i17','i23','i31','i21'].includes(x.id)).sort((a,b)=>a.title.localeCompare(b.title,'et')).map(x=>`<details class="card"><summary>${h(x.title)}</summary><p>${rich(x.text)}</p>${src(x)}</details>`).join('');
 }
