@@ -328,3 +328,46 @@ body[data-page=sugupuu] #ck.emb{height:max(480px,calc(100dvh - 134px))}@media(ma
 #tm [hidden]{display:none!important}
 #tm .tmtools #tmr{margin:0}
 #tm .tmtools .tmm>summary{white-space:nowrap}
+
+/* Teekond, atlas ja tõendikaart */
+#tm .tmw{grid-template-columns:clamp(290px,28vw,360px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;height:clamp(650px,86dvh,960px)}
+#tm #tmmode{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:wrap;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px;gap:4px}
+#tm #tmmode button{flex:1 1 auto;padding:10px 12px;border-radius:6px;min-height:44px;font-size:17px}
+#tm .tmtools{grid-row:2}
+#tm .tmcanvas{grid-column:2;grid-row:3}
+#tm .tmside{grid-column:1;grid-row:3;border:0;border-right:1px solid var(--line);padding:16px;scrollbar-width:thin}
+#tm .tmside>*{flex:none}
+#tm .tmbar{grid-row:4}
+#tmregion,#tmconf{background:var(--card);color:var(--ink);font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
+#tmconf{display:block;width:100%;margin-top:5px;min-height:42px}
+#tmfilter,#tmroute{font-size:16px;font-weight:600}
+#tmshow{width:18px;height:18px;vertical-align:middle;accent-color:var(--red)}
+#tminfo{font-size:15px;line-height:1.4;color:var(--soft)}
+#tmsteps section{padding:0 0 10px;overflow-wrap:anywhere}
+#tmsteps button{display:flex;align-items:flex-start;gap:10px;padding:12px;width:100%;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);text-align:left;font:inherit;font-size:15px;line-height:1.35;cursor:pointer}
+#tmsteps button:hover,#tmsteps button[aria-pressed=true]{background:var(--tint);border-color:var(--red)}
+#tmsteps strong,#tmsteps small{display:block}
+#tmsteps strong{font:700 19px/1.3 "Familjen Grotesk",sans-serif;margin:2px 0}
+#tmsteps small{color:var(--soft);font-size:14px}
+#tmsteps em{display:table;margin-top:6px;border:1px solid var(--line);border-radius:1em;padding:2px 8px;font-size:13px;font-weight:600;font-style:normal}
+#tmsteps .tmnum{flex:none;background:var(--red);color:var(--bg);border-radius:50%;width:26px;text-align:center;line-height:26px}
+#tmsteps a,#tmsteps summary{font-size:15px;line-height:1.45;cursor:pointer;padding:6px 0}
+#tmsteps section>a{display:inline-block}
+#tmsteps details{padding:0 8px;border-left:2px solid var(--line);font-size:15px}
+#tmsteps details p{font-size:15px}
+#tm .tmtools .tmm>div{max-height:min(420px,46dvh)}
+@media(max-width:760px){
+ #tm .tmw{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto}
+ #tm .tmcanvas{grid-column:1;grid-row:3;height:clamp(310px,49dvh,510px)}
+ #tm .tmbar{grid-column:1;grid-row:4}
+ #tm .tmside{grid-column:1;grid-row:5;border:0}
+ #tm #tmmode button{font-size:15px;padding:6px}
+ #tm .tmtools .tmm{position:static}
+ #tm .tmtools .tmm>div{position:absolute;top:100%;left:0;right:0;width:100%;max-height:42dvh}
+ #tm .tmw:fullscreen{display:grid;height:100dvh;overflow:auto}
+ #tm .tmw:fullscreen .tmcanvas{height:46dvh}
+}
+
+#tm .mk[data-stop]::before{content:attr(data-stop);position:absolute;z-index:2;left:8px;bottom:9px;white-space:nowrap;pointer-events:none;background:#82212b;color:white;border:1px solid white;border-radius:12px;padding:0 4px;font:700 12px/17px sans-serif}
+#tm .mk.pin[data-stop]::before{bottom:65px}
+#tm .mk.dot[data-stop]::before{left:4px;bottom:4px}
