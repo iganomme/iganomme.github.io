@@ -1,3 +1,3 @@
 @AGENTS.md
 
-Read and follow all rules in [AGENTS.md](AGENTS.md). Read `RESEARCH_LOG.md` before starting and append a dated entry at the end of every session.
+Read and follow [AGENTS.md](AGENTS.md). Keep research notes and handoffs in GitHub Issues; update `RESEARCH_LOG.md` only in PRs that change repository files.
