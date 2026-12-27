@@ -24,7 +24,7 @@ const entry=x=>`<article class="it"><h4>${h(x.title)}${x.date?` <span class="d">
 const yr=p=>+p.y1||9999,link=i=>`<a href="${who(i)}">${h(P[i].name)}${P[i].years?` <small class="none">${h(P[i].years)}</small>`:''}</a>`;
 const page=document.body.dataset.page;
 if(page==='avaleht'){
- $('uus').innerHTML=D.site.news.intro.split('\n\n').slice(0,6).map(x=>{const m=/^\*\*(.+?)\.\*\*\s*(.*)$/s.exec(x);return `<article><h3>${h(m[1])}</h3><p>${rich(m[2])}</p></article>`}).join('')}
+ $('uus').innerHTML=D.site.news.intro.split('\n\n').slice(0,6).map(x=>{const m=/^\*\*(.+?)\*\*\s*(.*)$/s.exec(x);if(!m)return `<article><p>${rich(x)}</p></article>`;return `<article><h3>${h(m[1].replace(/\.$/,''))}</h3><p>${rich(m[2])}</p></article>`}).join('')}
 if(page==='inimesed'){
  const all=Object.keys(P).sort((a,b)=>P[a].name.localeCompare(P[b].name,'et')),n=I.reduce((o,x)=>(o[x.person]=(o[x.person]||0)+1,o),{});
  const go=()=>{const q=$('q').value.trim().toLowerCase(),s=$('s').value,a=all.filter(i=>(P[i].name+' '+(P[i].aka||'')+' '+(P[i].place||'')).toLowerCase().includes(q));if(s==='aeg')a.sort((x,y)=>yr(P[x])-yr(P[y]));if(s==='allikad')a.sort((x,y)=>(n[y]||0)-(n[x]||0));
