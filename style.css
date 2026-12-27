@@ -275,4 +275,5 @@ body[data-page=sugupuu] #ck.emb{height:max(480px,calc(100dvh - 134px))}@media(ma
  .trail-dl>dt:first-child{margin-top:2px}
  .trail>summary{font-size:17px;padding:12px 2px}
 }
+.folk-g{margin-top:26px}.folk-g:first-child{margin-top:10px}.folk-g>h3{font-size:22px;margin:0 0 10px}.folk-g>h3 small{font-weight:400;font-size:15px;color:var(--soft);margin-left:4px}
 
