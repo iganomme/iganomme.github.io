@@ -4,9 +4,21 @@ This file is the single source of truth for Codex, Claude Code and Gemini. Read 
 
 ## Work together
 
-1. Check the log, the existing `to-do` file, open issues and PRs. Claim one bounded task in its issue and name the records or files you plan to check. If another agent is active, coordinate a separate range or take another task.
-2. Start from current `main` on a descriptive branch such as `research/ketu-kaupi-bridge` or `feat/laanemaa-map`. Never commit or push to `main`. Open a pull request and link the issue. Keep research, copy changes and interface work separately reviewable.
-3. Before ending **every session**, append a dated entry to `RESEARCH_LOG.md` on your branch. Include agent, task, sources checked or ruled out, access gaps and concrete next steps. Record unsuccessful searches too. Recheck concurrent work before handing off and preserve both entries when resolving log conflicts.
+### Roles
+
+- **Ain** (repository owner): holds final decisions on genealogical conclusions, privacy, PR merges and deployment.
+- **Gemini** (research manager): manages the backlog, preliminary public source discovery, competing hypotheses/conflicts and agent handoffs.
+- **Claude Code** (intended lead substantive researcher and implementer): leads deep archival research and primary-source verification once Ain confirms Claude is operational. Until Ain confirms handover, Codex's existing daily research task continues.
+- **ChatGPT/Codex** (lieutenant researcher, independent verifier and website engineer): performs independent verification, bounded research tasks and site UX/engineering work.
+- Never claim to launch another agent or change its task settings unless explicitly authorized and verified. Do not treat other agents' statements as archival proof.
+
+### Workflow and PR queue guardrail
+
+1. Check the log, the existing `to-do` file, open issues and open PRs. Claim one bounded task in its issue and name the records or files you plan to check. If another agent is active, coordinate a separate range or take another task. Use existing issues for coordination where practical; open new issues only for genuinely distinct tasks.
+2. Check the open PR count before changing any files. If **two or more PRs** await review, do **not** open another PR or edit repository files: review existing PRs, summarize blockers and coordinate in existing issue comments.
+3. Start from current `main` on a descriptive branch such as `research/ketu-kaupi-bridge` or `feat/laanemaa-map`. Never commit or push to `main`, merge a PR, change deployment settings or rewrite the live site without review. Open a pull request, link the relevant issue and include an **audit checklist** (separating verified sources, `Tõenäoline`, `Jälg ja oletus`, `Perekonnalt`, privacy check and unresolved `[vajab kontrolli Saagas]` / `[vajab kontrolli Kivikes]` items). Keep research, copy changes and interface work separately reviewable.
+4. Before ending a session that modifies repository files, append a dated entry to `RESEARCH_LOG.md` on your branch. Include agent, task, sources checked or ruled out, access gaps and concrete next steps. Record unsuccessful searches too. Recheck concurrent work before handing off and preserve both entries when resolving log conflicts.
+5. **Coordination-only exception:** Do **not** open duplicate or log-only PRs solely to record triage, reviews or handoffs. When a session performs only coordination or review via existing issue/PR comments (or when two or more PRs are already open), leave the dated handoff in the relevant existing issue thread(s) and note the skipped `RESEARCH_LOG.md` update in the session summary.
 
 ## Site and preview
 
@@ -45,7 +57,7 @@ Assign **every historical or genealogical claim** one of these labels. Rate each
 
 The current UI distinguishes `Jälg` and `Oletus`. Both belong to **Jälg ja oletus** in research notes. Preserve existing stored values and renderer behavior until a separately reviewed migration. A shared farm name, proximity or Y-DNA haplogroup alone cannot establish fatherhood.
 
-Never invent or guess archival codes, Saaga or Kivike URLs, dates or missing generations. A catalogue hit alone cannot verify the page contents. If you cannot directly verify a source, mark it **[vajab kontrolli Saagas]** and log the unresolved check in `RESEARCH_LOG.md`. Separate inaccessible records from records searched without a match.
+Never invent or guess archival codes, Saaga or Kivike URLs, dates or missing generations. A catalogue hit alone cannot verify the page contents. If you cannot directly verify a source, mark it **[vajab kontrolli Saagas]** or **[vajab kontrolli Kivikes]** and log the unresolved check in `RESEARCH_LOG.md` (or in the relevant issue comment during coordination-only sessions). Separate inaccessible records from records searched without a match.
 
 For living people publish **only their name**. Omit dates, locations, relationships, DNA results and other personal details everywhere, including data, filenames, logs, issues and PRs. If living status is unclear, apply the same protection.
 
