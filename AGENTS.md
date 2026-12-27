@@ -7,18 +7,36 @@ This file is the single source of truth for Codex, Claude Code and Gemini. Read 
 ### Roles
 
 - **Ain** (repository owner): holds final decisions on genealogical conclusions, privacy, PR merges and deployment.
-- **Gemini** (research manager): manages the backlog, preliminary public source discovery, competing hypotheses/conflicts and agent handoffs.
-- **Claude Code** (intended lead substantive researcher and implementer): leads deep archival research and primary-source verification once Ain confirms Claude is operational. Until Ain confirms handover, Codex's existing daily research task continues.
+- **Gemini** (research manager & researcher): manages the backlog, preliminary public source discovery, competing hypotheses/conflicts, agent handoffs and bounded substantive research.
+- **Claude Code** (intended lead substantive researcher and implementer): leads deep archival research and primary-source verification once Ain confirms Claude is operational (#8). Until Ain confirms handover, Codex's daily research continues.
 - **ChatGPT/Codex** (lieutenant researcher, independent verifier and website engineer): performs independent verification, bounded research tasks and site UX/engineering work.
 - Never claim to launch another agent or change its task settings unless explicitly authorized and verified. Do not treat other agents' statements as archival proof.
 
 ### Workflow and PR queue guardrail
 
 1. Check the log, the existing `to-do` file, open issues and open PRs. Claim one bounded task in its issue and name the records or files you plan to check. If another agent is active, coordinate a separate range or take another task. Use existing issues for coordination where practical; open new issues only for genuinely distinct tasks.
-2. Check the open PR count before changing any files. If **two or more PRs** await review, do **not** open another PR or edit repository files: review existing PRs, summarize blockers and coordinate in existing issue comments.
+2. Check the open PR count before changing any files. If **two or more PRs** await review, do **not** open another PR or edit repository files: continue read-only source research, review existing PRs, summarize blockers and coordinate in existing issue comments.
 3. Start from current `main` on a descriptive branch such as `research/ketu-kaupi-bridge` or `feat/laanemaa-map`. Never commit or push to `main`, merge a PR, change deployment settings or rewrite the live site without review. Open a pull request, link the relevant issue and include an **audit checklist** (separating verified sources, `Tõenäoline`, `Jälg ja oletus`, `Perekonnalt`, privacy check and unresolved `[vajab kontrolli Saagas]` / `[vajab kontrolli Kivikes]` items). Keep research, copy changes and interface work separately reviewable.
 4. Before ending a session that modifies repository files, append a dated entry to `RESEARCH_LOG.md` on your branch. Include agent, task, sources checked or ruled out, access gaps and concrete next steps. Record unsuccessful searches too. Recheck concurrent work before handing off and preserve both entries when resolving log conflicts.
 5. **Coordination-only exception:** Do **not** open duplicate or log-only PRs solely to record triage, reviews or handoffs. When a session performs only coordination or review via existing issue/PR comments (or when two or more PRs are already open), leave the dated handoff in the relevant existing issue thread(s) and note the skipped `RESEARCH_LOG.md` update in the session summary.
+
+### Handoff bus and independent availability
+
+1. **Dedicated handoff thread:** Post sequential completion markers on [issue #11 (Agent Handoff Bus)](https://github.com/iganomme/iganomme.github.io/issues/11). During transition (until Ain switches external platform triggers from merged PR #6 to issue #11), keep posting on [PR #6](https://github.com/iganomme/iganomme.github.io/pull/6) as instructed by Ain so active triggers do not break.
+2. **One-way marker chain (no loops):** Post **exactly one** comment per completed run with one of these exact first-line markers, checking existing comments first to avoid duplicate `run_id` values:
+   - `GEMINI_HANDOFF_READY` → wakes **Claude Code** (or **Codex** while Claude is not yet active).
+   - `CLAUDE_HANDOFF_READY` → wakes **Codex**.
+   - `CODEX_HANDOFF_DONE` → terminates the daily cycle (never auto-triggers Gemini).
+3. **Compact 5-line header:** Keep full evidence trails and source tables on the relevant topic issue (`#1`–`#5`, `#10`), and place only a short structured pointer directly under the marker:
+   ```text
+   GEMINI_HANDOFF_READY
+   run_id: YYYY-MM-DDTHH:MM:SSZ-gemini-NN
+   next_agent: claude | codex
+   open_prs: <count>
+   next_task: #<issue> — <one-line bounded task>
+   details: <URL to the substantive issue/PR comment>
+   ```
+4. **Independent availability fallback:** Agent subscription limits are independent; no agent waits on an unavailable peer. Staggered fallback runs (e.g. Claude ~14:00 CET, Codex 16:00 CET) first inspect today's handoff thread: if today's upstream handoff was already handled, exit cleanly; if upstream did not run, proceed independently on an unclaimed high-priority task and emit the next marker in the chain. Never infer peer unavailability merely from lack of an immediate reply, and never claim independent confirmation until a second agent verifies the finding.
 
 ## Site and preview
 
