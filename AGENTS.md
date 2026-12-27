@@ -38,6 +38,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 Open http://127.0.0.1:8000/ and check affected views at desktop and mobile widths. Check the console, links and versioned script references. Different shells use different cache query strings.
 
 - `data.js` defines `window.DATA`. Preserve stable IDs in `people`, evidence in `items` and section text in `site`. Follow existing rich text conventions such as `[[r3|Pükso Jaak]]`, `**emphasis**` and Markdown links. Check how both renderers handle edits.
+- Reserve `kind: "Lugu"` strictly for curated, human-readable stories (folklore, notable people, interesting places/history, with `storyGroup` set to `"pärimus"`, `"inimesed"`, or `"kohad"`) meant for `lood.html`. Use `"Kirikuraamat või loend"` for church/census/death-register records, `"Veeb või nimekiri"` for Geni leads, `"Foto"` for photos, and `"Selgitus"` for research, etymology, or reconciliation notes.
 - `site.js` powers `index.html`, `inimesed.html`, `inimene.html?id=…`, `lood.html`, `fotod.html` and `allikad.html`. The shared profile renders years, confidence, story, alternatives (`alt`, “Võimalik ka”) and related records. Inspect these profile IDs for formatting only:
 
   | Profile | ID |
