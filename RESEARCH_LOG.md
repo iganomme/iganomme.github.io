@@ -54,3 +54,12 @@ All four proposed links and working dates below are **Jälg ja oletus** for this
 | Date | Agent | Task | Sources Checked / Ruled Out | Next Steps |
 | --- | --- | --- | --- | --- |
 | 2026-12-27 | Codex | Set up shared instructions and opened #1–#5 | Inspected main at `8e32919`, README, to-do, HTML shells, JS data and renderers, map and Pages run. No archival exclusions. | Review setup PR, then claim a bridge and record the precise search range. |
+
+## 2026-12-27 | Codex | Sild 0 · Eesti valim ja Läänemaa | [#1](https://github.com/iganomme/iganomme.github.io/issues/1)
+
+- **Ühendus** — I1 esiisa → Ketu Kaupi. Kas Kaupi võis kuuluda samasse isaliini?
+- **Kindlusaste** — Jälg ja oletus.
+- **Allikad** — [Laura Laks, Tartu Ülikool, 2019](https://dspace.ut.ee/server/api/core/bitstreams/bbf1d6ff-28d2-476b-ba0e-703e92f53528/content), tabel 3 ja lisa 1. [Hoidla andmed](https://github.com/iganomme/iganomme.github.io/blob/5fb77c17a33a225e7f8a8d3ce151b14a3bf4a53f/data.js), kirjed `u59` ja `n89`.
+- **Poolt** — **Tõestatud** (ainult valimi kohta). Laksi Eesti valimis kuulus I1-haplogruppi 12 meest 49-st (24,5%). Lisas 1 on I1 marker M253. See annab Eesti võrdlusandmed.
+- **Vastu ja lüngad** — **Tõestatud** (kontrollitud kirjete ulatuses). Tabel 3 ei erista Läänemaad. Kirjetes `u59` ja `n89` ei ole nimetatud I1 täpsemat alamharu. **Jälg ja oletus**. Kaupi kuulumine sellesse isaliini jääb lahtiseks. Valimi osakaalu ei saa omistada Kullamaale ega kasutada Kaupi päritolu tõendina.
+- **Kuidas edasi kontrollida** — Otsi järgmisena Tartu Ülikooli repositooriumist märksõnadega „Y-kromosoom“, „maakonniti“ ja „Lääne-Eesti“ piirkondlikku tabelit. Kontrolli, kas päritolu on määratud isapoolse vanaisa sünnikoha järgi ja kas Läänemaa valimi suurus on eraldi antud. Ära korda Laksi tabeli kontrolli. Võimalikku pere alamharu kontrolli ainult eraviisiliselt, ilma isikuandmeid hoidlasse lisamata.
