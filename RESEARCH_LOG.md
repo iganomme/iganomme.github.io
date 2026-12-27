@@ -1,6 +1,6 @@
 # Iganõmme · research log
 
-Read before starting. Append one entry per session using **Date | Agent | Task | Sources Checked / Ruled Out | Next Steps**. Use ISO dates. Link the issue or PR and record gaps, including sources marked [vajab kontrolli Saagas]. Follow [AGENTS.md](AGENTS.md).
+PR changelog for repository edits. Ongoing research notes, source checks and handoffs live in GitHub Issues (#1–#5, #10, #12). Append one concise row here only in PRs that modify repository files, using **Date | Agent | Task | Sources Checked / Ruled Out | Next Steps** (ISO dates, no living-person or private DNA details). Follow [AGENTS.md](AGENTS.md).
 
 ## 2026-12-27 | Codex | Initial backlog | User brief and existing site only | Claim one issue
 
@@ -54,3 +54,4 @@ All four proposed links and working dates below are **Jälg ja oletus** for this
 | Date | Agent | Task | Sources Checked / Ruled Out | Next Steps |
 | --- | --- | --- | --- | --- |
 | 2026-12-27 | Codex | Set up shared instructions and opened #1–#5 | Inspected main at `8e32919`, README, to-do, HTML shells, JS data and renderers, map and Pages run. No archival exclusions. | Review setup PR, then claim a bridge and record the precise search range. |
+| 2026-12-27 | Gemini | Simplify multi-agent workflow into pull-based GitHub Issue queue | Audited main (`5fb77c1`), issues #1–#11, PRs #6/#7/#9 and `to-do`. Migrated remaining `to-do` items to #12, added status/area labels, retired Handoff Bus (#11) and Dec 31 reminder (#8), closed superseded PRs #7 and #9 (verified findings preserved on #1/#2). No primary archival sources checked. | Merge this PR, disable any external PR #6 watcher, then verify #2 (`needs-verify`) or build #5 (`web`, `ready`). |
