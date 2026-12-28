@@ -3,215 +3,445 @@ const TM={"P": [{"i": "m9921", "k": "h", "N": 6525528, "E": 501328, "s": 0, "e":
 (function(){
 const $=i=>document.getElementById(i),box=$('tmg');if(!box||!window.L)return;
 const h=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const K={f:'Suguvõsa talud',m:'Mõisad',c:'Kirikud',v:'Külad',l:'Linnused',k:'Matmispaigad',h:'Pühad paigad',a:'Asulakohad',g:'Pelgupaigad',r:'Muud leiud'},K1={f:'Suguvõsa talu',m:'Mõis',c:'Kirik',v:'Küla',l:'Linnus',k:'Matmispaik',h:'Püha paik',a:'Asulakoht',g:'Pelgupaik',r:'Leid maastikul'};
+const K={f:'Suguvõsa talud',m:'Mõisad',c:'Kirikud',v:'Külad',l:'Linnused',k:'Matmispaigad',h:'Pühad paigad',a:'Asulakohad',g:'Pelgupaigad',r:'Muud leiud'};
+const K1={f:'Suguvõsa talu',m:'Mõis',c:'Kirik',v:'Küla',l:'Linnus',k:'Matmispaik',h:'Püha paik',a:'Asulakoht',g:'Pelgupaik',r:'Leid maastikul'};
 const G={r:'M10.500 3a7.500 7.500 0 1 0 4.600 13.400l5 5 2-2-5-5A7.500 7.500 0 0 0 10.500 3zm0 3a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9z',f:'M12 3L2 12h3v9h5v-6h4v6h5v-9h3z',m:'M12 2L2 8v2h20V8zM4 12h3v7H4zM10.500 12h3v7h-3zM17 12h3v7h-3zM2 20h20v2H2z',c:'M10.500 1h3v3h3v3h-3v3l6 4v8h-5v-5h-5v5h-5v-8l6-4V7h-3V4h3z',v:'M7 6l-5 5h1.500v8h7v-8H12zM17 9l-4 4h1.200v6h5.600v-6H21z',l:'M3 4h4v3h3V4h4v3h3V4h4v7l-2 2v8H5v-8l-2-2z',k:'M2 19c1-8 5-12 10-12s9 4 10 12zM11 1h2v2h2v2h-2v3h-2V5H9V3h2z',h:'M12 2c5 0 8 3.500 8 7.500S17 16 13.300 16v6h-2.600v-6C7 16 4 13.500 4 9.500S7 2 12 2z',a:'M12 4L3 20h18zM12 11l3.500 7h-7z',g:'M12 2L3 6v6c0 5 4 8.500 9 10 5-1.500 9-5 9-10V6z'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${G[k]}"/></svg>`;
+
 /* Eesti põhikaardi võrk (EPSG:3301): laius = põhjakoordinaat, pikkus = idakoordinaat, meetrites */
 const CRS=L.extend({},L.CRS.Simple,{code:'EPSG:3301',projection:L.Projection.LonLat,transformation:new L.Transformation(1,-40500,-1,5993000),scale:z=>Math.pow(2,z)/4000,zoom:s=>Math.log(s*4000)/Math.LN2,infinite:true});
 const Tms=L.TileLayer.extend({getTileUrl(c){return`https://tiles.maaamet.ee/tm/tms/1.0.0/${this._url}/${c.z}/${c.x}/${-c.y-1}.${this.options.ext}`}});
-const wms=(l,o)=>L.tileLayer.wms('https://kaart.maaamet.ee/wms/ajalooline',{layers:l,format:'image/jpeg',version:'1.1.1',tileSize:1024,className:'old',maxZoom:12,...o}),tms=(l,ext,cl)=>new Tms(l,{ext,className:cl,maxZoom:12,maxNativeZoom:12,keepBuffer:3});
+const wms=(l,o)=>L.tileLayer.wms('https://kaart.maaamet.ee/wms/ajalooline',{layers:l,format:'image/jpeg',version:'1.1.1',tileSize:1024,className:'old',maxZoom:12,...o});
+const tms=(l,ext,cl)=>new Tms(l,{ext,className:cl,maxZoom:12,maxNativeZoom:12,keepBuffer:3});
 const B={rel:['Maapinna reljeef',tms('vreljeef','png','rel')],v3:['Vene kaart 1866–1915',wms('kolmeverstakaart')],v1:['Vene kaart 1894–1922',wms('yheverstakaart_alt')],now:['Tänapäeva kaart',tms('kaart','png','now')],foto:['Aerofoto',tms('foto','jpeg','')]};
-const EB=['rel','rel','rel','rel','rel','rel','v3','v1'];
-let gm=1,gi=3,st=5,sel=null,base='rel',own=false,timer=null,map,ready=false;const off=new Set(),M={},J=L.layerGroup(),R=L.layerGroup();let rg=false;
-let evidence=false,filter='';
-const rawConf=g=>window.DATA?.people?.[g.w]?.conf||'';
-const confidence=g=>{const c=rawConf(g);return ['Jälg','Oletus'].includes(c)?'Jälg ja oletus':c||'Hindamata'};
-const confTag=c=>{const idx=['Tõestatud','Tõenäoline','Jälg','Oletus','Perekonnalt'].indexOf(c);const cls=idx>=0?'c'+idx:c==='Jälg ja oletus'?'c2':'';return `<span class="tag${cls?' '+cls:''}">${h(c||'Hindamata')}</span>`};
-const matching=g=>!filter||confidence(g)===filter;
-const familyPlace=p=>TM.G.some(g=>matching(g)&&g.at.includes(p.i));
-const P=id=>TM.P.find(p=>p.i===id),ll=p=>[p.N,p.E],vis=p=>!off.has(p.k)&&(evidence?familyPlace(p):gm?TM.G.some((g,i)=>i<=gi&&g.at.includes(p.i)):p.s<=st),dim=p=>evidence?false:gm?!TM.G[gi].at.includes(p.i):p.e<st,cur=()=>gm?gi:st,last=()=>gm?TM.G.length-1:7;
 const under=tms('hallkaart','png','now');
+
+/* Ajasõlmik ja ajavahemikud (900–1940) */
+const KNOTS=[[0,900],[140,1200],[300,1500],[1000,1940]];
+const ERA_Y=[[900,999],[1000,1226],[1227,1517],[1518,1599],[1600,1711],[1712,1825],[1826,1904],[1905,1940]];
+const PLACE_Y={tolli:[1456,1940],ubina:[1456,1904],vkul:[1518,1711],laukna:[1524,1940],soon:[1524,1940],sipa:[1524,1940],urga:[1539,1599],ketto:[1591,1711],soosild:[1600,1795],motte:[1686,1711],peedu:[1744,1826],vainu:[1826,1940],tanav:[1857,1870],aaviku:[1900,1940],iga:[1933,1940],nomme:[1938,1940]};
+const SEA_STEPS=[[1050,'2.5'],[1230,'2.3'],[1460,'1.7'],[1540,'1.3'],[1570,'1.2'],[1620,'1.1'],[1670,'1'],[1705,'0.9'],[1765,'0.8'],[1815,'0.7'],[1855,'0.6'],[Infinity,'0.5']];
+const ARCH=new Set(['l','k','a','g']);
+
+function posToYear(p){
+ p=Math.max(0,Math.min(1000,p));
+ for(let i=1;i<KNOTS.length;i++){const[p0,y0]=KNOTS[i-1],[p1,y1]=KNOTS[i];if(p<=p1)return Math.round(y0+(p-p0)/(p1-p0)*(y1-y0))}
+ return 1940;
+}
+function yearToPos(y){
+ y=Math.max(900,Math.min(1940,y));
+ for(let i=1;i<KNOTS.length;i++){const[p0,y0]=KNOTS[i-1],[p1,y1]=KNOTS[i];if(y<=y1)return Math.round(p0+(y-y0)/(y1-y0)*(p1-p0))}
+ return 1000;
+}
+function eraIndex(y){
+ const i=ERA_Y.findIndex(([a,b])=>y>=a&&y<=b);
+ return i>=0?i:(y<900?0:ERA_Y.length-1);
+}
+const seaKey=y=>SEA_STEPS.find(([max])=>y<=max)[1];
+const span=p=>PLACE_Y[p.i]||[ERA_Y[p.s][0],ERA_Y[p.e][1]];
+
+let year=1750,pos=yearToPos(1750),base='rel',sel=null,seaOn=true,kv=false,map,ready=false;
+let playing=false,rafId=null,redTimer=null,playStart=0,playFrom=0;
+const off=new Set(['h']),M={};
+const P=id=>TM.P.find(p=>p.i===id),ll=p=>[p.N,p.E];
+const vis=p=>{if(off.has(p.k))return false;const[a,b]=span(p);return ARCH.has(p.k)?year>=a&&year<=b:year>=a};
+const dim=p=>!ARCH.has(p.k)&&year>span(p)[1];
 const narrow=()=>matchMedia('(max-width:760px)').matches;
 const closeMenus=()=>{document.querySelectorAll('#tm .tmm').forEach(o=>o.open=false)};
-function setBase(b){if(!ready){base=b;return}const a=B[base][1],n=B[b][1];if(base!==b||!map.hasLayer(n)){base=b;$('tmstatus').hidden=true;if(a!==n&&map.hasLayer(a))map.removeLayer(a);n.setOpacity(+$('tmop').value/100).addTo(map).bringToFront()}base=b;basemenu();if($('tme').firstChild)sea()}
-function basemenu(){
- const auto=$('tmauto');
- if(auto){auto.hidden=evidence;auto.setAttribute('aria-pressed',!own)}
- $('tmbase').querySelectorAll('.bg').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===base));
-}
-function build(){
- map=L.map(box,{crs:CRS,zoomControl:false,minZoom:4.500,maxZoom:12,zoomSnap:.25,zoomDelta:.75,wheelPxPerZoomLevel:110,scrollWheelZoom:false,maxBounds:[[6488000,470000],[6580000,556000]],maxBoundsViscosity:.7,attributionControl:false,dragging:true});
- L.control.zoom({position:'bottomleft',zoomInTitle:'Suurenda',zoomOutTitle:'Vähenda'}).addTo(map);L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
- // Wheel zoom stays off to avoid trapping page scrolling; use +/−, keyboard or pinch.
- Object.entries(B).forEach(([key,[,layer]])=>{let failed=0,loaded=0;layer.on('loading',()=>{failed=0;loaded=0;if(base===key)$('tmstatus').hidden=true});layer.on('tileerror',()=>failed++);layer.on('tileload',()=>loaded++);layer.on('load',()=>{if(base===key&&failed){$('tmstatus').textContent=loaded?'Osa kaardipildist ei laaditud. Proovi teist kaardipõhja.':'Kaardipõhi ei laaditud. Proovi teist kaardipõhja; kohamärgid jäävad alles.';$('tmstatus').hidden=false}})});
- map.createPane('meri').style.zIndex=250;under.addTo(map);S.addTo(map);J.addTo(map);R.addTo(map);home(false);ready=true;
- $('tmbase').innerHTML='<button type="button" id="tmauto" class="bg-auto" aria-pressed="true">Ajastu kaart (automaatne)</button><div class="tmdiv"></div>'+Object.entries(B).map(([k,v])=>`<button type="button" class="bg" data-b="${k}">${v[0]}</button>`).join('')+'<label class="tmop"><span>Läbipaistvus</span><input type="range" id="tmop" min="15" max="100" value="100"></label>';
- $('tmbase').onclick=e=>{const a=e.target.closest('#tmauto');if(a){own=false;setBase(EB[st]);return}const b=e.target.closest('.bg');if(b){own=true;setBase(b.dataset.b)}};
- $('tmop').oninput=e=>B[base][1].setOpacity(e.target.value/100);
- TM.P.forEach(p=>{const m=L.marker(ll(p),{icon:L.divIcon({className:'tm-marker',iconSize:[36,36],iconAnchor:[18,18],html:`<div class="mk k-${p.k}${p.u?' u':''}"><span class="g">${ico(p.k)}</span><span class="n">${h(p.n)}</span></div>`}),title:p.n,alt:p.n,keyboard:true,riseOnHover:true,zIndexOffset:p.k==='f'?900:p.p*150});m.on('click',()=>pick(p.i));M[p.i]=m});
- map.on('zoomend moveend',paint);map.on('click',()=>{closeMenus();$('tmreswrap').hidden=true});keys();
- for(const c of new Set(TM.G.map(confidence)))$('tmconf').add(new Option(c,c));
- $('tmconf').onchange=()=>{filter=$('tmconf').value;if(!matching(TM.G[gi]))gi=Math.max(0,TM.G.findIndex(matching));clearPlace();step(gi,true);overview()};
- $('tmshow').onchange=()=>{step(cur(),true)};
- $('tmregion').onclick=()=>{stop();sv=false;kv=false;sea();map.fitBounds(TM.P.map(ll),{...pad(),animate:false})};
- $('tmsteps').onclick=e=>{
-  const pb=e.target.closest('[data-place]');
-  if(pb){pick(pb.dataset.place,true);return}
-  const b=e.target.closest('[data-step]');if(!b)return;
-  stop();clearPlace();sv=false;
-  const i=Number(b.dataset.step);
-  for(const id of TM.G[i].at)off.delete(P(id).k);
-  keys();step(i,true);
-  map.fitBounds(TM.G[i].at.map(id=>ll(P(id))),{...pad(),maxZoom:8,animate:false});
-  if(narrow())box.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
- };
- $('tme').onclick=e=>{
-  const nav=e.target.closest('[data-nav]');
-  if(nav){stop();step(cur()+Number(nav.dataset.nav));return}
-  const pb=e.target.closest('[data-place]');
-  if(pb){pick(pb.dataset.place,true)}
- };
- step(gi,true);
- $('tmhome').onclick=()=>{stop();sv=false;kv=false;sea();home(!calm)};
- $('tmsearch').addEventListener('input',searchPlaces);$('tmsearch').addEventListener('focus',searchPlaces);
- $('tmresults').onclick=e=>{const b=e.target.closest('[data-i]');if(b){$('tmreswrap').hidden=true;$('tmsearch').value='';pick(b.dataset.i,true);$('tmx').querySelector('.x')?.focus({preventScroll:true})}};
- document.addEventListener('click',e=>{if(!e.target.closest('#tm .tmm'))closeMenus();if(!e.target.closest('#tm .tmsearch'))$('tmreswrap').hidden=true});
- document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('tmreswrap').hidden){$('tmreswrap').hidden=true;$('tmsearch').focus();return}const open=document.querySelector('#tm .tmm[open]');if(open){open.open=false;open.querySelector('summary')?.focus();return}if(sel){clearPlace();paint()}});
- const q=new URLSearchParams(location.search).get('koht');if(q&&P(q))pick(q,true)}
-function clearPlace(){sel=null;$('tmx').hidden=true;$('tmover').hidden=false}
-function overview(){
- sv=false;kv=false;sea();
- const points=TM.P.filter(vis).map(ll);
- if(points.length)map.fitBounds(points,{...pad(),maxZoom:7.75,animate:false});
- else home(false);
-}
-function cards(){
- $('tmfilter').hidden=!evidence;
- $('tmroute').hidden=evidence;
- $('tmr').hidden=!gm||evidence;
- document.querySelector('.tmbar').hidden=evidence;
- $('tme').hidden=evidence;
- $('tmsteps').hidden=false;
- const panel=$('tmsteps');
- if(!gm){
-  const list=TM.P.filter(p=>vis(p)&&!dim(p)).sort((a,b)=>(b.k==='f')-(a.k==='f')||b.p-a.p||a.n.localeCompare(b.n,'et'));
-  $('tminfo').textContent=`Selles ajastus on kaardil ${list.length} aktiivset kohta.`;
-  const key='atlas:'+st+':'+[...off].sort().join(',');
-  if(panel.dataset.key===key)return;
-  panel.dataset.key=key;
-  panel.className='tmplist';
-  panel.innerHTML=list.map(p=>`<button type="button" class="tmpitem" data-place="${h(p.i)}"><span class="gi k-${p.k}">${ico(p.k)}</span><span><strong>${h(p.n)}</strong><small>${h(K1[p.k])}${p.yr?' · '+h(p.yr):''}</small></span></button>`).join('')||'<p class="none">Valitud märgikategooriates kohti pole.</p>';
-  return;
- }
- const groups=TM.G.map((g,i)=>({g,i})).filter(({g})=>matching(g));
- $('tminfo').textContent=evidence?
-  `Valikus on ${groups.length} isikulehte. Hinnang käib isikulehe kohta; asukohta ja sugulust tuleb kontrollida eraldi.`:
-  'Katkendjoon tähistab oletuslikku seost, mitte täpset liikumisteed.';
- const key=JSON.stringify([evidence?'ev':'jr',filter]);
- if(panel.dataset.key===key){
-  panel.querySelectorAll('button[data-step]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.step===gi));
-  const act=panel.querySelector('button[data-step][aria-pressed="true"]');
-  if(act&&!narrow()&&!evidence)act.scrollIntoView({block:'nearest'});
-  return;
- }
- panel.dataset.key=key;
- panel.className=evidence?'tmevlist':'tmjrlist';
- if(!evidence){
-  panel.innerHTML=groups.map(({g,i})=>`<button type="button" class="tmstep${g.q?' q':''}" data-step="${i}" aria-pressed="${gi===i}"><span class="tmnum">${i+1}</span><span class="tmst"><span class="tmst-top"><strong>${h(g.b)}</strong><time>${h(g.y)}</time></span><small>${h(g.at.map(id=>P(id).n).join(' · '))}</small></span></button>`).join('');
-  return;
- }
- panel.innerHTML=groups.map(({g,i})=>{
-  const trails=(window.DATA?.trails||[]).filter(t=>t.people.includes(g.w));
-  const sources=Object.values(window.DATA?.items||{}).filter(x=>x.person===g.w&&/^https?:/.test(x.url));
-  return `<section class="tmev"><button type="button" class="tmstep" data-step="${i}" aria-pressed="${gi===i}"><span class="tmnum">${i+1}</span><span class="tmst"><span class="tmst-top"><strong>${h(g.b)}</strong><time>${h(g.y)}</time></span><small>${h(g.at.map(id=>P(id).n).join(' · '))}</small>${confTag(confidence(g))}</span></button>`+
-   `<div class="tmev-meta"><a class="tmev-link" href="inimene.html?id=${h(g.w)}">Ava isikuleht →</a>`+
-   trails.map(t=>`<details><summary>${h(t.title)} ${confTag(t.conf)}</summary><ul class="tmev-ul">${t.sources.map(s=>`<li>${s.u?`<a target="_blank" rel="noopener" href="${h(s.u)}">${h(s.t)}</a>`:h(s.t)}${s.note?` <span class="trail-note">${h(s.note)}</span>`:''}</li>`).join('')}</ul><p>${h(t.next)}</p></details>`).join('')+
-   (sources.length?`<details><summary>Viited (${sources.length})</summary><ul class="tmev-ul">${sources.map(x=>`<li><a target="_blank" rel="noopener" href="${h(x.url)}">${h(x.title)}</a> <span class="trail-note">· ${h(x.conf)}</span></li>`).join('')}</ul></details>`:'')+
-   '</div></section>';
- }).join('');
-}
-function mode(m){
- stop();clearPlace();sv=false;own=false;filter='';$('tmconf').value='';
- evidence=m===2;gm=m===0?0:1;trk();step(cur(),true);
- if(evidence)overview();else if(gm)map.fitBounds(TM.G[gi].at.map(id=>ll(P(id))),{...pad(),maxZoom:8,animate:false});else home(false);
-}
-function pad(){const n=narrow();return {paddingTopLeft:[n?38:52,n?54:56],paddingBottomRight:[n?44:56,n?58:52]}}
-function home(a){map.fitBounds([[6519500,503500],[6538500,519500]],{...pad(),animate:!!a})}
-function curve(a,b,f){const A=ll(P(a)),Z=ll(P(b)),d=[Z[0]-A[0],Z[1]-A[1]],c=[(A[0]+Z[0])/2+d[1]*f,(A[1]+Z[1])/2-d[0]*f],r=[];for(let t=.03;t<=.971;t+=.047)r.push([0,1].map(i=>(1-t)*(1-t)*A[i]+2*t*(1-t)*c[i]+t*t*Z[i]));return r}
-function trk(){$('tmt').innerHTML=(gm?TM.G.map(g=>[g.b,g.y,g.q]):TM.E).map(e=>`<button type="button"${gm&&e[2]?' class="q"':''}><b>${h(e[0])}</b>${h(e[1])}</button>`).join('');$('tmt').classList.toggle('gm',!!gm);$('tmmode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===(evidence?2:gm)))}
-/* vana rannajoon: punktid 50 m sammuga, iga paar on nihe eelmisest */
-const S=L.layerGroup();let sv=false,sk='';const seaPoly=k=>(k==='K'?TM.K:TM.M[k]).map(r=>{const n=r.split(' ').map(Number),o=[];let x=0,y=0;for(let i=0;i<n.length;i+=2){x+=n[i];y+=n[i+1];o.push([6590050-y*50+0,454950+x*50])}return o});
-const oldmap=()=>base==='v3'||base==='v1';
-const RV=(()=>{const n=TM.J.split(' ').map(Number),o=[];let x=0,y=0;for(let i=0;i<n.length;i+=2){x+=n[i];y+=n[i+1];o.push([6525000-y*10,484000+x*10])}return o})();let kv=false;
-const tagm=(N,E,t,c)=>L.marker([N,E],{interactive:false,keyboard:false,zIndexOffset:-600,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="mln ${c}">${t}</span>`})}).addTo(S);
-function sea(){if(!map)return;const m=(gm?TM.SG:TM.SE)[cur()],on=!evidence&&!off.has('s')&&(kv||!oldmap()),k=on?(kv?'K':m[1]):'';if(k!==sk){sk=k;S.clearLayers();if(k){if(!kv)L.polyline(RV,{pane:'meri',color:'#1d5b7c',weight:3,opacity:.85,interactive:false}).addTo(S);
-  L.polygon(seaPoly(k),{pane:'meri',color:'#1d5b7c',weight:2,opacity:.9,fillColor:'#8fbdd3',fillOpacity:kv?.55:.86,fillRule:'evenodd',interactive:false,smoothFactor:.6,className:'meri'}).addTo(S);
-  if(!kv){tagm(6513200,479500,'Matsalu laht','w');tagm(6506100,491000,'Lihula','');tagm(6513000,505800,'Kasari jõgi','w')}}}
- const b=$('tmsea');if(!b)return;b.hidden=off.has('s');b.innerHTML=kv?'<span>Umbes 7500 aastat tagasi oli meri siin 12–18 m praegusest kõrgemal. Kaar Tolli mõisast läänes ja lõunas on selle aja rand.</span><div><button type="button" data-k>Tagasi</button></div>':`<span>${oldmap()?'Rannajoont näitab vana kaart ise.':m[1]==='0.5'?`Meri u ${m[0]}: peaaegu seal, kus praegu.`:`Meri u ${m[0]} (hinnang): Tollist jõge mööda ${m[3]} km, Kullamaalt otse ${m[2]} km. Praegu 42 ja ${TM.SE[7][2]} km.`}</span><div><button type="button" data-r>${sv?'Tagasi taludele':'Rannajoon'}</button><button type="button" data-k>Kiviaja meri</button></div>`;
- const r=b.querySelector('[data-r]');if(r)r.onclick=()=>{sv=!sv;if(sv)shore();step(cur())};b.querySelector('[data-k]').onclick=()=>{stop();kv=!kv;if(kv){own=false;setBase('rel');sea();map.flyToBounds([[6509000,503000],[6523500,519000]],{...pad(),duration:calm?0:1})}else step(cur())}}
-function shore(){map.flyToBounds([[6505000,480000],[6528000,517000]],{...pad(),duration:calm?0:1})}
-/* ringid valitud põlve lähtekoha ümber ja kolimiste pikkus */
-const km=(a,b)=>Math.hypot(P(a).N-P(b).N,P(a).E-P(b).E)/1000,num=x=>x.toFixed(x<10?1:0).replace('.',',');
-function rings(){R.clearLayers();$('tmr').hidden=!gm||evidence;if(!gm||!rg||evidence||!vis(P(TM.G[gi].at[0])))return;const c=P(TM.G[gi].at[0]),tag=(N,E,t,k)=>L.marker([N,E],{interactive:false,keyboard:false,zIndexOffset:-500,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="rgk ${k||''}">${t}</span>`})}).addTo(R);
- for(const k of[10,5]){L.circle(ll(c),{radius:k*1000,color:'#fffdfb',weight:6,opacity:.75,fill:false,interactive:false}).addTo(R);L.circle(ll(c),{radius:k*1000,color:'#173a7a',weight:2.5,dashArray:k===10?'9 7':null,fillColor:'#173a7a',fillOpacity:.07,interactive:false}).addTo(R);tag(c.N-k*1000,c.E,k+' km')}
- TM.L.filter(a=>$('tmshow').checked&&a[0]===gi&&vis(P(a[1]))&&vis(P(a[2]))&&km(a[1],a[2])>.8).forEach((a,n)=>{const q=curve(a[1],a[2],a[3]),z=q[Math.floor(q.length*(n?.62:.45))];tag(z[0],z[1],num(km(a[1],a[2]))+' km','mv')})}
-function step(n,quiet){kv=false;n=Math.max(0,Math.min(last(),n));
- const navBtns=`<span class="tmnav"><button type="button" data-nav="-1" aria-label="Eelmine"${n===0?' disabled':''}>‹</button><button type="button" data-nav="1" aria-label="Järgmine"${n===last()?' disabled':''}>›</button></span>`;
- if(gm){gi=n;const g=TM.G[n];st=g.s;
-  const chips=g.at.map(id=>{const p=P(id);return `<button type="button" class="tmchip" data-place="${h(p.i)}">${h(p.n)}</button>`}).join('');
-  $('tme').innerHTML=`<div class="tmcard-top"><small>${n+1}/${TM.G.length} · ${g.g?g.g+'. põlv':'Oletus'} · ${h(g.y)}</small>${navBtns}</div><div class="tmcard-hd"><h3>${h(n===1?'Ketu Matz ja Jacob':n===9?'Voldemar Iganõmme':g.b)}</h3>${confTag(confidence(g))}</div><p>${h(g.t)}</p><div class="tmchips">${chips}</div><a class="tmcard-link" href="inimene.html?id=${g.w}">Ava isikuleht →</a><div id="tmsea"></div>`;
- }else{st=n;const e=TM.E[st];
-  $('tme').innerHTML=`<div class="tmcard-top"><small>${h(e[1])}</small>${navBtns}</div><h3>${h(e[0])}</h3><p>${h(e[2])}</p><div id="tmsea"></div>`;
- }
- [...$('tmt').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===n);b.classList.toggle('dn',i<n)});const c=$('tmt').children[n];$('tmt').scrollTo({left:c.offsetLeft-$('tmt').clientWidth/2+c.clientWidth/2,behavior:calm?'auto':'smooth'});
- if(!own)setBase(evidence?'rel':EB[st]);else basemenu();sea();
- J.clearLayers();if(!evidence&&$('tmshow').checked&&!off.has('f'))(gm?TM.L.filter(a=>a[0]<=gi&&a[1]!==a[2]):TM.A.filter(a=>a[0]<=st)).filter(a=>vis(P(a[1]))&&vis(P(a[2]))).forEach(a=>{const now=a[0]===cur();L.polyline(curve(a[1],a[2],a[3]),{color:'#fffdfb',weight:now?9:5,opacity:now?.85:.4,interactive:false}).addTo(J);L.polyline(curve(a[1],a[2],a[3]),{color:'#c3172b',weight:now?5:3,opacity:now?1:.4,className:now?'jrn':'',lineCap:'round',...(gm&&a[4]?{dashArray:'2 9'}:{}),interactive:false}).addTo(J)});
- rings();cards();if(sel&&!vis(P(sel)))clearPlace();
- TM.P.forEach(p=>{const m=M[p.i];if(vis(p)){if(!map.hasLayer(m)){m.addTo(map);if(p.s===st)m.getElement().firstChild.classList.add('new')}}else if(map.hasLayer(m))map.removeLayer(m)});
- if(!quiet&&!sv&&!evidence){clearPlace();const F=gm?[...new Set([...TM.G[gi].at,...TM.L.filter(a=>a[0]===gi).flatMap(a=>[a[1],a[2]])])].map(P):TM.P.filter(p=>p.k==='f'&&p.s<=st&&p.e>=st);if(F.length){const b=L.latLngBounds(F.map(ll));if(gm&&rg){const c=P(TM.G[gi].at[0]);b.extend([c.N-1e4,c.E-1e4]);b.extend([c.N+1e4,c.E+1e4])}const d=pad(),z=map.getSize(),ok=!(gm&&rg)&&F.every(p=>{const q=map.latLngToContainerPoint(ll(p));return q.x>d.paddingTopLeft[0]&&q.x<z.x-d.paddingBottomRight[0]&&q.y>d.paddingTopLeft[1]&&q.y<z.y-d.paddingBottomRight[1]});if(!ok)map.flyToBounds(b,{...pad(),maxZoom:gm&&rg?8:Math.min(map.getZoom(),7.500),duration:calm?0:.9})}}paint()}
-const aim=p=>ll(p);
 
-/* märkide suurus ja nimed: tähtsamad enne, kattuvad ja servast väljuvad nimed välditakse */
-function paint(){if(!ready)return;const z=map.getZoom(),S=map.getSize(),bx=[],cr=box.getBoundingClientRect();
- for(const ui of box.parentElement.querySelectorAll('.tmview,.leaflet-bottom.leaflet-left,.tmcredit')){const r=ui.getBoundingClientRect();if(r.width&&r.height)bx.push([r.left-cr.left-4,r.top-cr.top-4,r.right-cr.left+4,r.bottom-cr.top+4,'__ui'])}
- const V=TM.P.filter(vis).map(p=>({p,q:map.latLngToContainerPoint(ll(p)),el:M[p.i].getElement()?.firstChild})).filter(o=>o.el);
- V.forEach(({p,q,el})=>{const old=dim(p),dot=p.i!==sel&&((!p.p&&z<8)||(p.k==='v'&&z<7)||(old&&z<8&&(gm||p.k!=='f'))),pin=p.k==='l'&&z>10.200;
-  if(gm&&!evidence&&!old)el.classList.add('hot');else el.classList.remove('hot');
-  el.classList.toggle('old',old);el.classList.toggle('dot',dot);el.classList.toggle('sel',p.i===sel);el.classList.toggle('pin',pin);
-  const stops=gm?TM.G.flatMap((g,i)=>matching(g)&&(evidence||i<=gi)&&g.at.includes(p.i)?[i+1]:[]):[];
-  if(stops.length)el.dataset.stop=stops.join('·');else delete el.dataset.stop;
-  const r=dot?8:p.k==='f'?19:16,py=pin?-59:0;
-  bx.push([q.x-r,q.y+py-r,q.x+r,q.y+py+r,p.i]);
-  if(stops.length){const bw=stops.join('·').length*7+12;bx.push([q.x+6,q.y+py-r-14,q.x+6+bw,q.y+py-r+6,p.i])}
+/* Vana rannajoon: üks püsiv polügoon sujuvaks üleminekuks üle kõigi 12 kõrguse */
+const polyCache=new Map();
+function getSeaPoly(k){
+ if(!polyCache.has(k)){
+  polyCache.set(k,(k==='K'?TM.K:TM.M[k]).map(r=>{
+   const n=r.split(' ').map(Number),o=[];let x=0,y=0;
+   for(let i=0;i<n.length;i+=2){x+=n[i];y+=n[i+1];o.push([6590050-y*50,454950+x*50])}
+   return o;
+  }));
+ }
+ return polyCache.get(k);
+}
+const RV=(()=>{const n=TM.J.split(' ').map(Number),o=[];let x=0,y=0;for(let i=0;i<n.length;i+=2){x+=n[i];y+=n[i+1];o.push([6525000-y*10,484000+x*10])}return o})();
+let seaLayer=null,curSeaKey='';
+const riverLayer=L.polyline(RV,{pane:'meri',color:'#2b617d',weight:2.2,opacity:.82,interactive:false});
+const seaLabels=L.layerGroup();
+const addSeaLabel=(N,E,t,c)=>L.marker([N,E],{interactive:false,keyboard:false,zIndexOffset:-600,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="mln ${c}">${t}</span>`})}).addTo(seaLabels);
+addSeaLabel(6513200,479500,'Matsalu laht','w');
+addSeaLabel(6506100,491000,'Lihula','');
+addSeaLabel(6513000,505800,'Kasari jõgi','w');
+
+function seaFillOpacity(){return base==='rel'?.76:.42}
+function updateSeaStyle(){if(seaLayer)seaLayer.setStyle({fillOpacity:seaFillOpacity()})}
+function updateSea(){
+ if(!ready)return;
+ const k=seaOn?(kv?'K':seaKey(year)):'';
+ if(k){
+  if(!seaLayer){
+   seaLayer=L.polygon(getSeaPoly(k),{pane:'meri',color:'#2b617d',weight:1.5,opacity:.75,fillColor:'#98c1d4',fillOpacity:seaFillOpacity(),fillRule:'evenodd',interactive:false,smoothFactor:.6,className:'meri'}).addTo(map);
+   curSeaKey=k;
+  }else{
+   if(k!==curSeaKey){seaLayer.setLatLngs(getSeaPoly(k));curSeaKey=k}
+   if(!map.hasLayer(seaLayer))seaLayer.addTo(map);
+   updateSeaStyle();
+  }
+  if(!kv){
+   if(!map.hasLayer(riverLayer))riverLayer.addTo(map);
+   if(!map.hasLayer(seaLabels))seaLabels.addTo(map);
+  }else{
+   if(map.hasLayer(riverLayer))map.removeLayer(riverLayer);
+   if(map.hasLayer(seaLabels))map.removeLayer(seaLabels);
+  }
+ }else{
+  if(seaLayer&&map.hasLayer(seaLayer))map.removeLayer(seaLayer);
+  if(map.hasLayer(riverLayer))map.removeLayer(riverLayer);
+  if(map.hasLayer(seaLabels))map.removeLayer(seaLabels);
+ }
+ const note=$('tmsea-note');
+ if(note){
+  note.textContent=kv?'Litoriinameri (+12…18 m)':seaOn?(k==='0.5'?'Rannajoon tänase lähedal':'Rannajoon u +'+k.replace('.',',')+' m'):'';
+ }
+ const stBtn=$('tmstone');if(stBtn)stBtn.setAttribute('aria-pressed',String(kv));
+ const exBtn=$('tmstone-exit');if(exBtn)exBtn.hidden=!kv;
+}
+
+/* Kaardipõhi: muutub ainult kasutaja enda valikul */
+function setBase(b){
+ if(!B[b])return;
+ if(!ready){base=b;return}
+ const a=B[base][1],n=B[b][1];
+ if(base!==b||!map.hasLayer(n)){
+  base=b;
+  $('tmstatus').hidden=true;
+  if(a!==n&&map.hasLayer(a))map.removeLayer(a);
+  n.setOpacity(+$('tmop').value/100).addTo(map).bringToFront();
+ }
+ base=b;
+ $('tmbase').querySelectorAll('.bg').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.b===base)));
+ updateSeaStyle();
+}
+
+function updateTimeUI(){
+ const sl=$('tmslider'),yr=$('tmyear'),er=$('tmera');
+ const label=kv?'u 5500 eKr':(year<1000?'enne 1000':String(year));
+ if(sl){
+  sl.value=String(pos);
+  sl.style.setProperty('--val',(pos/10)+'%');
+  sl.setAttribute('aria-valuetext',label);
+ }
+ if(yr)yr.textContent=label;
+ if(er)er.textContent=kv?'Litoriinameri':TM.E[eraIndex(year)][0];
+}
+
+function syncPlaces(){
+ if(!ready)return;
+ TM.P.forEach(p=>{
+  const m=M[p.i];
+  if(vis(p)){if(!map.hasLayer(m))m.addTo(map)}
+  else if(map.hasLayer(m))map.removeLayer(m);
  });
- V.sort((a,b)=>(b.p.i===sel)-(a.p.i===sel)||(gm?dim(a.p)-dim(b.p):0)||(b.p.k==='f'&&b.p.e>=st)-(a.p.k==='f'&&a.p.e>=st)||(b.p.s===st)-(a.p.s===st)||b.p.p-a.p.p);
- V.forEach(({p,q,el})=>{const n=el.lastChild,old=dim(p),pin=p.k==='l'&&z>10.200;n.className='n';
-  if(q.x<-20||q.y<-20||q.x>S.x+20||q.y>S.y+20||(p.i!==sel&&((old&&z<9)||(!p.p&&z<8.500))))return;
-  const f=p.k==='f',w=p.n.length*(f?8.8:7.7)+8,o=f?24:20,py=pin?-59:0;
+ if(sel&&!vis(P(sel)))clearPlace();
+ paint();
+}
+
+function setPos(newPos,keepSel){
+ pos=Math.max(0,Math.min(1000,Math.round(newPos)));
+ const nextYear=posToYear(pos);
+ const changed=nextYear!==year||kv;
+ year=nextYear;
+ if(kv)kv=false;
+ updateTimeUI();
+ if(changed){
+  updateSea();
+  if(!keepSel&&sel&&!vis(P(sel)))clearPlace();
+  syncPlaces();
+ }
+}
+
+function setYear(targetYear,keepSel){
+ year=Math.max(900,Math.min(1940,Math.round(targetYear)));
+ pos=yearToPos(year);
+ if(kv)kv=false;
+ updateTimeUI();
+ updateSea();
+ if(!keepSel&&sel&&!vis(P(sel)))clearPlace();
+ syncPlaces();
+}
+
+function pad(){
+ const n=narrow();
+ return{paddingTopLeft:[n?24:48,n?62:68],paddingBottomRight:[n?24:48,n?32:104]};
+}
+function home(a){map.fitBounds([[6519500,503500],[6538500,519500]],{...pad(),animate:!!a})}
+function shore(){map.flyToBounds([[6505000,480000],[6528000,517000]],{...pad(),duration:calm?0:1})}
+
+function clearPlace(){
+ if(!sel&&$('tmx').hidden)return;
+ sel=null;
+ $('tmx').hidden=true;
+}
+
+/* Märkide suurus ja nimed: välditakse ujuvaid juhtelemente, teisi märke ja servi */
+function paint(){
+ if(!ready)return;
+ const z=map.getZoom(),S=map.getSize(),bx=[],cr=box.getBoundingClientRect();
+ const host=box.parentElement;
+ for(const ui of host.querySelectorAll('.tm-float-tl,.tm-float-tr,.tm-time,.tm-sheet:not([hidden]),.leaflet-bottom.leaflet-left,.tmcredit')){
+  const r=ui.getBoundingClientRect();
+  if(r.width&&r.height)bx.push([r.left-cr.left-6,r.top-cr.top-6,r.right-cr.left+6,r.bottom-cr.top+6,'__ui']);
+ }
+ const V=TM.P.filter(vis).map(p=>({p,q:map.latLngToContainerPoint(ll(p)),el:M[p.i].getElement()?.firstChild})).filter(o=>o.el);
+ V.forEach(({p,q,el})=>{
+  const old=dim(p),isSel=p.i===sel;
+  const dot=!isSel&&(p.k==='f'?(old&&z<9.5):p.p===0?(z<9):(old||(p.p<=1&&z<7.5)));
+  const pin=p.k==='l'&&z>10.2;
+  el.classList.toggle('old',old);
+  el.classList.toggle('dot',dot);
+  el.classList.toggle('sel',isSel);
+  el.classList.toggle('pin',pin);
+  const r=dot?7:p.k==='f'?16:14,py=pin?-59:0;
+  bx.push([q.x-r,q.y+py-r,q.x+r,q.y+py+r,p.i]);
+ });
+ V.sort((a,b)=>(b.p.i===sel)-(a.p.i===sel)||dim(a.p)-dim(b.p)||(b.p.k==='f'&&!dim(b.p))-(a.p.k==='f'&&!dim(a.p))||b.p.p-a.p.p);
+ V.forEach(({p,q,el})=>{
+  const n=el.lastChild,old=dim(p),isSel=p.i===sel,dot=el.classList.contains('dot'),pin=p.k==='l'&&z>10.2;
+  n.className='n';
+  if(q.x<-20||q.y<-20||q.x>S.x+20||q.y>S.y+20||(!isSel&&((old&&z<9.5)||(p.p===0&&z<9)||(dot&&z<8))))return;
+  const f=p.k==='f',w=Math.ceil(p.n.length*(f?8.4:7.5)+12),o=dot?12:f?19:16,py=pin?-59:0;
   const cands=[[o,py-9,'left'],[-o-w,py-9,'right'],[-w/2,py+o+2,'center'],[-w/2,py-o-20,'center'],[o-4,py+o-2,'left'],[-o-w+4,py+o-2,'right']];
   for(const[l,t,al]of cands){
    const b=[q.x+l,q.y+t,q.x+l+w,q.y+t+19];
-   if(b[0]<6||b[2]>S.x-6||b[1]<6||b[3]>S.y-6)continue;
+   if(b[0]<8||b[2]>S.x-8||b[1]<8||b[3]>S.y-8)continue;
    if(bx.some(c=>c[4]!==p.i&&b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]))continue;
-   bx.push([...b,p.i]);n.style.left=l+'px';n.style.top=t+'px';n.style.width=w+'px';n.style.textAlign=al;n.classList.add('on');break;
+   bx.push([...b,p.i]);
+   n.style.left=l+'px';n.style.top=t+'px';n.style.width=w+'px';n.style.textAlign=al;
+   n.classList.add('on');
+   break;
   }
- })}
-function pick(i,fly){const p=P(i);if(!p)return;stop();if(fly){sv=false;if((evidence&&!familyPlace(p))||(!evidence&&gm&&!TM.G.slice(0,gi+1).some(g=>g.at.includes(i))))mode(0)}sel=i;const wasOff=off.delete(p.k);if(wasOff)keys();if(!evidence&&((fly&&(p.s>st||p.e<st))||!vis(p))){if(gm){gm=0;trk()}step(p.s,true);rings()}else if(wasOff)step(cur(),true);
- $('tmx').innerHTML=`<div class="tmx-top"><button type="button" class="x" aria-label="Tagasi ülevaatesse">← Tagasi</button><span class="kd k-${p.k}"><span class="gi">${ico(p.k)}</span>${K1[p.k]}${p.yr?' · '+h(p.yr):''}</span></div><h3>${h(p.n)}</h3><p>${h(p.t)}</p>${p.tn||p.vk?`<dl>${p.tn?`<dt>Täna</dt><dd>${h(p.tn)}</dd>`:''}${p.vk?`<dt>Vanimal kaardil</dt><dd>${p.vk[2]?`„${h(p.vk[0])}“, <a href="${h(p.vk[2])}" target="_blank" rel="noopener">${h(p.vk[1])}</a>`:(p.vk[0]?`„${h(p.vk[0])}“, `:'')+h(p.vk[1])}</dd>`:''}</dl>`:''}${p.im?`<a class="im" href="${p.il||p.im}" target="_blank" rel="noopener"><img src="${p.im}" loading="lazy" alt="${p.ia?h(p.ia):p.k==='r'?'Maapinna reljeef: '+h(p.n):'Väljalõige vanast kaardist: '+h(p.vk[0])}">${p.ir?`<small>Foto: ${h(p.ir)}</small>`:''}</a>`:''}<div class="ac"><button type="button" class="ac-main" data-z>${p.k==='l'?'Vaata reljeefil':'Vaata lähedalt'}</button>${(p.w||[]).map(w=>`<a class="w" href="inimene.html?id=${w[0]}">${h(w[1])}</a>`).join('')}${p.l?`<a href="${h(p.l)}" target="_blank" rel="noopener">${h(p.ln||'Muististe register')}</a>`:''}</div>`;
- $('tmover').hidden=true;$('tmx').hidden=false;$('tmx').scrollTop=0;
- $('tmx').querySelector('.x').onclick=()=>{clearPlace();paint()};
- $('tmx').querySelector('[data-z]').onclick=()=>{if(p.k==='l'){own=true;setBase('rel')}map.flyTo(aim(p),p.k==='l'?11.500:9.500,{duration:calm?0:1.400})};
- if(fly){const z=Math.max(map.getZoom(),7.75);map.flyTo(ll(p),z,{duration:calm?0:1});if(!narrow()&&!document.fullscreenElement)document.querySelector('.tmw').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
- if(narrow())$('tmx').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});else document.querySelector('.tmside').scrollTop=0;
- paint()}
+ });
+}
+
+function pick(i,fly){
+ const p=P(i);if(!p)return;
+ stop();
+ closeMenus();
+ $('tmreswrap').hidden=true;
+ if(kv)kv=false;
+ if(off.has(p.k)){off.delete(p.k);keys()}
+ const[a,b]=span(p);
+ const needJump=ARCH.has(p.k)?(year<a||year>b):(year<a);
+ sel=i;
+ if(needJump){
+  year=a;
+  pos=yearToPos(year);
+ }
+ updateTimeUI();
+ updateSea();
+ syncPlaces();
+ const sheet=$('tmx');
+ const imgAlt=p.ia?h(p.ia):p.k==='r'?'Maapinna reljeef: '+h(p.n):p.vk?'Väljalõige vanast kaardist: '+h(p.vk[0]):h(p.n);
+ sheet.innerHTML=`<div class="tmx-top"><span class="kd k-${p.k}"><span class="gi">${ico(p.k)}</span>${h(K1[p.k])}${p.yr?' · '+h(p.yr):''}</span><button type="button" class="tmx-x" aria-label="Sulge">×</button></div>`+
+  `<h3>${h(p.n)}</h3><p>${h(p.t)}</p>`+
+  (p.u===1?'<p class="tmx-u">Asukoht või vanus on ligikaudne.</p>':'')+
+  (p.tn||p.vk?`<dl>${p.tn?`<dt>Täna</dt><dd>${h(p.tn)}</dd>`:''}${p.vk?`<dt>Vanimal kaardil</dt><dd>${p.vk[2]?`„${h(p.vk[0])}“, <a href="${h(p.vk[2])}" target="_blank" rel="noopener">${h(p.vk[1])}</a>`:(p.vk[0]?`„${h(p.vk[0])}“, `:'')+h(p.vk[1])}</dd>`:''}</dl>`:'')+
+  (p.im?`<a class="im" href="${h(p.il||p.im)}" target="_blank" rel="noopener"><img src="${h(p.im)}" loading="lazy" alt="${imgAlt}">${p.ir?`<small>Foto: ${h(p.ir)}</small>`:''}</a>`:'')+
+  `<div class="ac"><button type="button" class="ac-main" data-z>Vaata lähedalt</button>${(p.w||[]).map(w=>`<a class="w" href="inimene.html?id=${h(w[0])}">${h(w[1])}</a>`).join('')}${p.l?`<a href="${h(p.l)}" target="_blank" rel="noopener">${h(p.ln||'Muististe register')}</a>`:''}</div>`;
+ sheet.hidden=false;
+ sheet.scrollTop=0;
+ sheet.querySelector('.tmx-x').onclick=()=>{clearPlace();paint()};
+ sheet.querySelector('[data-z]').onclick=()=>{map.flyTo(ll(p),p.k==='l'?11.5:9.5,{duration:calm?0:1.2})};
+ if(fly){
+  map.flyTo(ll(p),Math.max(map.getZoom(),8.25),{duration:calm?0:.9});
+  if(!document.fullscreenElement)document.querySelector('.tmw').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});
+ }
+ paint();
+}
+
 function searchPlaces(){
  const q=$('tmsearch').value.trim().toLocaleLowerCase('et');
  if(!q){$('tmreswrap').hidden=true;$('tmresults').innerHTML='';$('tmcount').textContent='';return}
+ closeMenus();
  const results=TM.P.filter(p=>p.n.toLocaleLowerCase('et').includes(q)||(p.tn&&p.tn.toLocaleLowerCase('et').includes(q)));
  $('tmcount').textContent=results.length?(results.length+' kohta leitud'+(results.length>20?' (näitan 20)':'')):'Kohti ei leitud.';
  $('tmresults').innerHTML=results.slice(0,20).map(p=>`<li><button type="button" data-i="${h(p.i)}"><span class="gi k-${p.k}">${ico(p.k)}</span><span><b>${h(p.n)}</b><small>${h(K1[p.k])}</small></span></button></li>`).join('');
  $('tmreswrap').hidden=false;
 }
-function keys(){$('tml').innerHTML=Object.entries(K).map(([k,n])=>`<button type="button" class="t k-${k}" data-k="${k}" aria-pressed="${!off.has(k)}"><span class="gi">${ico(k)}</span><span>${n}</span></button>`).join('')+`<button type="button" class="t k-s" data-k="s" aria-pressed="${!off.has('s')}"><span class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c3-3 5-3 7 0s5 3 7 0 4-2 6-1v4c-2-1-3-1-5 1-3 3-6 3-9 0-2-2-4-1-6 1zM2 16c3-3 5-3 7 0s5 3 7 0 4-2 6-1v4c-2-1-3-1-5 1-3 3-6 3-9 0-2-2-4-1-6 1z"/></svg></span><span>Vana rannajoon</span></button>`}
-$('tml').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;off.has(k)?off.delete(k):off.add(k);keys();step(cur(),true);$('tml').querySelector('[data-k="'+k+'"]')?.focus({preventScroll:true})};
-trk();$('tmmode').onclick=e=>{const b=e.target.closest('button');if(b)mode(+b.dataset.m)};$('tmt').onclick=e=>{const i=[...$('tmt').children].indexOf(e.target.closest('button'));if(i>=0){stop();step(i)}};
-$('tmrc').onchange=e=>{rg=e.target.checked;sv=false;stop();clearPlace();step(gi)};
-$('tmt').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();stop();step(cur()+d);$('tmt').children[cur()].focus()}};
-function stop(){clearInterval(timer);timer=null;$('tmpl').classList.remove('on');$('tmpl').setAttribute('aria-label','Mängi läbi')}
-$('tmpl').onclick=()=>{if(timer)return stop();own=false;clearPlace();$('tmpl').classList.add('on');$('tmpl').setAttribute('aria-label','Peata');if(!gm&&!sv)home(true);step(cur()===last()?0:cur()+1);timer=setInterval(()=>{if(cur()===last())return stop();step(cur()+1);if(cur()===last())stop()},4500)};
-document.querySelectorAll('#tm .tmm').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){$('tmreswrap').hidden=true;document.querySelectorAll('#tm .tmm').forEach(o=>{if(o!==d)o.open=false})}}));
-const w=document.querySelector('.tmw');if(!w.requestFullscreen)$('tmfs').hidden=true;$('tmfs').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():w.requestFullscreen();p?.catch(()=>{$('tmstatus').textContent='Täisekraan pole selles brauseris saadaval.';$('tmstatus').hidden=false})};document.addEventListener('fullscreenchange',()=>{$('tmfs').setAttribute('aria-label',document.fullscreenElement?'Välju täisekraanilt':'Täisekraan');$('tmfs').title=$('tmfs').getAttribute('aria-label')});
-$('tmq').innerHTML=Object.entries(K).map(([k,n])=>`<h4>${n}</h4><ul>${TM.P.filter(p=>p.k===k).map(p=>`<li><button type="button" data-i="${p.i}">${h(p.n)}</button></li>`).join('')}</ul>`).join('');$('tmq').onclick=e=>{const b=e.target.closest('[data-i]');if(b)pick(b.dataset.i,true)};
-if(window.ResizeObserver)new ResizeObserver(()=>{if(!box.clientWidth||!box.clientHeight)return;if(!map)build();else{map.invalidateSize({pan:false});paint()}}).observe(box);else window.addEventListener('load',()=>{if(!map&&box.clientWidth)build()});
+
+function keys(){
+ const el=$('tml');if(!el)return;
+ if(!el.firstChild){
+  el.innerHTML=Object.entries(K).map(([k,n])=>`<button type="button" class="t k-${k}" data-k="${k}" aria-pressed="${!off.has(k)}"><span class="gi">${ico(k)}</span><span>${n}</span></button>`).join('');
+ }else{
+  el.querySelectorAll('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(!off.has(b.dataset.k))));
+ }
+}
+
+function stop(){
+ playing=false;
+ if(rafId){cancelAnimationFrame(rafId);rafId=null}
+ if(redTimer){clearInterval(redTimer);redTimer=null}
+ const btn=$('tmpl');
+ if(btn){btn.classList.remove('on');btn.setAttribute('aria-label','Mängi läbi');btn.title='Mängi läbi'}
+}
+
+function play(){
+ if(playing)return stop();
+ clearPlace();
+ closeMenus();
+ $('tmreswrap').hidden=true;
+ if(kv){kv=false;updateTimeUI();updateSea()}
+ playing=true;
+ const btn=$('tmpl');
+ btn.classList.add('on');btn.setAttribute('aria-label','Peata');btn.title='Peata';
+ if(pos>=995)setPos(0,true);
+ if(calm){
+  redTimer=setInterval(()=>{
+   const ny=Math.min(1940,year+25);
+   setYear(ny,true);
+   if(ny>=1940)stop();
+  },1200);
+  return;
+ }
+ playFrom=pos;
+ playStart=performance.now();
+ const totalMs=18000;
+ const tick=now=>{
+  if(!playing)return;
+  const next=Math.min(1000,playFrom+(now-playStart)*(1000/totalMs));
+  const rounded=Math.round(next);
+  if(rounded!==pos)setPos(rounded,true);
+  if(next>=1000){stop();return}
+  rafId=requestAnimationFrame(tick);
+ };
+ rafId=requestAnimationFrame(tick);
+}
+
+function build(){
+ map=L.map(box,{crs:CRS,zoomControl:false,minZoom:4.5,maxZoom:12,zoomSnap:.25,zoomDelta:.75,wheelPxPerZoomLevel:110,scrollWheelZoom:false,maxBounds:[[6488000,470000],[6580000,556000]],maxBoundsViscosity:.7,attributionControl:false,dragging:true});
+ L.control.zoom({position:'bottomleft',zoomInTitle:'Suurenda',zoomOutTitle:'Vähenda'}).addTo(map);
+ L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
+ Object.entries(B).forEach(([key,[,layer]])=>{
+  let failed=0,loaded=0;
+  layer.on('loading',()=>{failed=0;loaded=0;if(base===key)$('tmstatus').hidden=true});
+  layer.on('tileerror',()=>failed++);
+  layer.on('tileload',()=>loaded++);
+  layer.on('load',()=>{if(base===key&&failed){$('tmstatus').textContent=loaded?'Osa kaardipildist ei laaditud. Proovi teist kaardipõhja.':'Kaardipõhi ei laaditud. Proovi teist kaardipõhja; kohamärgid jäävad alles.';$('tmstatus').hidden=false}});
+ });
+ map.createPane('meri').style.zIndex=250;
+ under.addTo(map);
+ home(false);
+ ready=true;
+
+ $('tmbase').innerHTML=Object.entries(B).map(([k,v])=>`<button type="button" class="bg" data-b="${k}" aria-pressed="${k===base}">${h(v[0])}</button>`).join('');
+ $('tmbase').onclick=e=>{const b=e.target.closest('.bg');if(b)setBase(b.dataset.b)};
+ $('tmop').oninput=e=>B[base][1].setOpacity(e.target.value/100);
+ setBase(base);
+
+ TM.P.forEach(p=>{
+  const m=L.marker(ll(p),{
+   icon:L.divIcon({className:'tm-marker',iconSize:[36,36],iconAnchor:[18,18],html:`<div class="mk k-${p.k}${p.u?' u':''}"><span class="g">${ico(p.k)}</span><span class="n">${h(p.n)}</span></div>`}),
+   title:p.n,alt:p.n,keyboard:true,riseOnHover:true,zIndexOffset:p.k==='f'?900:p.p*150
+  });
+  m.on('click',e=>{L.DomEvent.stopPropagation(e);pick(p.i)});
+  M[p.i]=m;
+ });
+
+ map.on('zoomend moveend',paint);
+ map.on('click',()=>{closeMenus();$('tmreswrap').hidden=true;if(sel){clearPlace();paint()}});
+ keys();
+
+ $('tml').onclick=e=>{
+  const b=e.target.closest('button[data-k]');if(!b)return;
+  const k=b.dataset.k;
+  off.has(k)?off.delete(k):off.add(k);
+  keys();
+  syncPlaces();
+ };
+ $('tmsea-on').onchange=e=>{
+  seaOn=e.target.checked;
+  if(!seaOn&&kv){kv=false;updateTimeUI()}
+  updateSea();
+ };
+ $('tmstone').onclick=()=>{
+  stop();
+  kv=!kv;
+  if(kv){
+   seaOn=true;
+   $('tmsea-on').checked=true;
+   closeMenus();
+   updateTimeUI();
+   updateSea();
+   map.flyToBounds([[6509000,503000],[6523500,519000]],{...pad(),duration:calm?0:1});
+  }else{
+   updateTimeUI();
+   updateSea();
+  }
+ };
+ $('tmstone-exit').onclick=()=>{kv=false;updateTimeUI();updateSea()};
+ $('tmshore').onclick=()=>{
+  stop();
+  closeMenus();
+  if(!seaOn){seaOn=true;$('tmsea-on').checked=true}
+  updateSea();
+  shore();
+ };
+ $('tmregion').onclick=()=>{stop();closeMenus();if(kv){kv=false;updateTimeUI();updateSea()}map.fitBounds(TM.P.map(ll),{...pad(),animate:!calm})};
+ $('tmhome').onclick=()=>{stop();if(kv){kv=false;updateTimeUI();updateSea()}home(!calm)};
+
+ const sl=$('tmslider');
+ sl.addEventListener('pointerdown',stop);
+ sl.addEventListener('keydown',stop);
+ sl.addEventListener('input',()=>{stop();setPos(+sl.value,false)});
+ $('tmpl').onclick=play;
+
+ $('tmsearch').addEventListener('input',searchPlaces);
+ $('tmsearch').addEventListener('focus',searchPlaces);
+ $('tmresults').onclick=e=>{
+  const b=e.target.closest('[data-i]');
+  if(b){
+   $('tmreswrap').hidden=true;
+   $('tmsearch').value='';
+   pick(b.dataset.i,true);
+   $('tmx').querySelector('.tmx-x')?.focus({preventScroll:true});
+  }
+ };
+
+ document.addEventListener('click',e=>{
+  if(!e.target.closest('#tm .tmm'))closeMenus();
+  if(!e.target.closest('#tm .tmsearch'))$('tmreswrap').hidden=true;
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(!$('tmreswrap').hidden){$('tmreswrap').hidden=true;$('tmsearch').focus();return}
+  const open=document.querySelector('#tm .tmm[open]');
+  if(open){open.open=false;open.querySelector('summary')?.focus();return}
+  if(sel){clearPlace();paint()}
+ });
+ document.querySelectorAll('#tm .tmm').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$('tmreswrap').hidden=true}));
+
+ updateTimeUI();
+ updateSea();
+ syncPlaces();
+
+ const q=new URLSearchParams(location.search).get('koht');
+ if(q&&P(q))pick(q,true);
+}
+
+const w=document.querySelector('.tmw');
+if(!w?.requestFullscreen)$('tmfs').hidden=true;
+$('tmfs').onclick=()=>{
+ const p=document.fullscreenElement?document.exitFullscreen():w.requestFullscreen();
+ p?.catch(()=>{$('tmstatus').textContent='Täisekraan pole selles brauseris saadaval.';$('tmstatus').hidden=false});
+};
+document.addEventListener('fullscreenchange',()=>{
+ const lbl=document.fullscreenElement?'Välju täisekraanilt':'Täisekraan';
+ $('tmfs').setAttribute('aria-label',lbl);
+ $('tmfs').title=lbl;
+});
+
+$('tmq').innerHTML=Object.entries(K).map(([k,n])=>`<h4>${n}</h4><ul>${TM.P.filter(p=>p.k===k).map(p=>`<li><button type="button" data-i="${h(p.i)}">${h(p.n)}</button></li>`).join('')}</ul>`).join('');
+$('tmq').onclick=e=>{const b=e.target.closest('[data-i]');if(b)pick(b.dataset.i,true)};
+
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!box.clientWidth||!box.clientHeight)return;if(!map)build();else{map.invalidateSize({pan:false});paint()}}).observe(box);
+else window.addEventListener('load',()=>{if(!map&&box.clientWidth)build()});
 window.tmap=()=>map;
 })();
