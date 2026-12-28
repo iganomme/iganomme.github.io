@@ -16,8 +16,9 @@ const tms=(l,ext,cl)=>new Tms(l,{ext,className:cl,maxZoom:12,maxNativeZoom:12,ke
 const B={rel:['Maapinna reljeef',tms('vreljeef','png','rel')],v3:['Vene kaart 1866–1915',wms('kolmeverstakaart')],v1:['Vene kaart 1894–1922',wms('yheverstakaart_alt')],now:['Tänapäeva kaart',tms('kaart','png','now')],foto:['Aerofoto',tms('foto','jpeg','')]};
 const under=tms('hallkaart','png','now');
 
-/* Ajasõlmik ja ajavahemikud (900–1940) */
-const KNOTS=[[0,900],[140,1200],[300,1500],[1000,1940]];
+/* Ajasõlmik: esiaeg kokkusurutud, ajalooline aeg detailsem. Negatiivne aasta = eKr. */
+const FIRST_YEAR=-2600,LITORINA_YEAR=-5500;
+const KNOTS=[[0,FIRST_YEAR],[300,900],[400,1200],[510,1500],[1000,1940]];
 const ERA_Y=[[900,999],[1000,1226],[1227,1517],[1518,1599],[1600,1711],[1712,1825],[1826,1904],[1905,1940]];
 const PLACE_Y={tolli:[1456,1940],ubina:[1456,1904],vkul:[1518,1711],laukna:[1524,1940],soon:[1524,1940],sipa:[1524,1940],urga:[1539,1599],ketto:[1591,1711],soosild:[1600,1795],motte:[1686,1711],peedu:[1744,1826],vainu:[1826,1940],tanav:[1857,1870],aaviku:[1900,1940],iga:[1933,1940],nomme:[1938,1940]};
 const SEA_STEPS=[[1050,'2.5'],[1230,'2.3'],[1460,'1.7'],[1540,'1.3'],[1570,'1.2'],[1620,'1.1'],[1670,'1'],[1705,'0.9'],[1765,'0.8'],[1815,'0.7'],[1855,'0.6'],[Infinity,'0.5']];
@@ -25,11 +26,11 @@ const ARCH=new Set(['l','k','a','g']);
 
 function posToYear(p){
  p=Math.max(0,Math.min(1000,p));
- for(let i=1;i<KNOTS.length;i++){const[p0,y0]=KNOTS[i-1],[p1,y1]=KNOTS[i];if(p<=p1)return Math.round(y0+(p-p0)/(p1-p0)*(y1-y0))}
+ for(let i=1;i<KNOTS.length;i++){const[p0,y0]=KNOTS[i-1],[p1,y1]=KNOTS[i];if(p<=p1)return Math.round(y0+(p-p0)/(p1-p0)*(y1-y0))||1}
  return 1940;
 }
 function yearToPos(y){
- y=Math.max(900,Math.min(1940,y));
+ y=Math.max(FIRST_YEAR,Math.min(1940,y));
  for(let i=1;i<KNOTS.length;i++){const[p0,y0]=KNOTS[i-1],[p1,y1]=KNOTS[i];if(y<=y1)return Math.round(p0+(y-y0)/(y1-y0)*(p1-p0))}
  return 1000;
 }
@@ -40,11 +41,11 @@ function eraIndex(y){
 const seaKey=y=>SEA_STEPS.find(([max])=>y<=max)[1];
 const span=p=>PLACE_Y[p.i]||[ERA_Y[p.s][0],ERA_Y[p.e][1]];
 
-let year=1750,pos=yearToPos(1750),base='rel',sel=null,seaOn=true,kv=false,map,ready=false;
+let year=1750,pos=yearToPos(1750),base='rel',sel=null,seaOn=true,kv=false,map,ready=false,sedCm=0;
 let playing=false,rafId=null,redTimer=null,playStart=0,playFrom=0;
 const off=new Set(['h']),M={};
 const P=id=>TM.P.find(p=>p.i===id),ll=p=>[p.N,p.E];
-const vis=p=>{if(off.has(p.k))return false;const[a,b]=span(p);return ARCH.has(p.k)?year>=a&&year<=b:year>=a};
+const vis=p=>{if(kv||year<900||off.has(p.k))return false;const[a,b]=span(p);return ARCH.has(p.k)?year>=a&&year<=b:year>=a};
 const dim=p=>!ARCH.has(p.k)&&year>span(p)[1];
 const narrow=()=>matchMedia('(max-width:760px)').matches;
 const closeMenus=()=>{document.querySelectorAll('#tm .tmm').forEach(o=>o.open=false)};
@@ -63,19 +64,106 @@ function getSeaPoly(k){
 }
 const RV=(()=>{const n=TM.J.split(' ').map(Number),o=[];let x=0,y=0;for(let i=0;i<n.length;i+=2){x+=n[i];y+=n[i+1];o.push([6525000-y*10,484000+x*10])}return o})();
 let seaLayer=null,curSeaKey='';
-const riverLayer=L.polyline(RV,{pane:'meri',color:'#2b617d',weight:2.2,opacity:.82,interactive:false});
+const riverLayer=L.polyline(RV,{pane:'meri',color:'#2b617d',weight:2.2,opacity:.82,dashArray:'5 4',interactive:false});
 const seaLabels=L.layerGroup();
 const addSeaLabel=(N,E,t,c)=>L.marker([N,E],{interactive:false,keyboard:false,zIndexOffset:-600,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="mln ${c}">${t}</span>`})}).addTo(seaLabels);
 addSeaLabel(6513200,479500,'Matsalu laht','w');
 addSeaLabel(6506100,491000,'Lihula','');
-addSeaLabel(6513000,505800,'Kasari jõgi','w');
+addSeaLabel(6513000,505800,'Kasari jõgi (praegune säng)','w');
+
+
+/* Esiaja vahelised veepiirid: olemasolevate vektorkihtide märgiga kaugusvälja
+   interpolatsioon. 200 m ruudustik; EI ole uus kõrgusmudel ega täpne veetasemekõver.
+   Setete katse: eraldi lisavee kiht üksnes praeguse delta ümbruses. */
+const GX=455,GY=551,CELL=200,WEST=454950,NORTH=6590050;
+const gridBounds=[[NORTH-GY*CELL,WEST],[NORTH,WEST+GX*CELL]];
+const fields=new Map();
+let earlyLayer=null,sedLayer=null,earlyKey='',sedKey='';
+function shoreField(key){
+ if(fields.has(key))return fields.get(key);
+ const cv=document.createElement('canvas');cv.width=GX;cv.height=GY;
+ const cx=cv.getContext('2d',{willReadFrequently:true});cx.beginPath();
+ for(const ring of getSeaPoly(key)){
+  ring.forEach(([n,e],i)=>{const x=(e-WEST)/CELL,y=(NORTH-n)/CELL;i?cx.lineTo(x,y):cx.moveTo(x,y)});
+  cx.closePath();
+ }
+ cx.fill('evenodd');const rgba=cx.getImageData(0,0,GX,GY).data;
+ const wet=new Uint8Array(GX*GY),d=new Float32Array(GX*GY);
+ for(let i=0;i<wet.length;i++)wet[i]=rgba[4*i+3]>=128?1:0;
+ d.fill(1e6);
+ // Boundary cells followed by two chamfer-distance sweeps.
+ for(let y=0;y<GY;y++)for(let x=0;x<GX;x++){
+  const i=y*GX+x,w=wet[i];
+  if((x>0&&wet[i-1]!==w)||(x<GX-1&&wet[i+1]!==w)||(y>0&&wet[i-GX]!==w)||(y<GY-1&&wet[i+GX]!==w))d[i]=.5;
+ }
+ const diag=Math.SQRT2;
+ for(let y=0;y<GY;y++)for(let x=0;x<GX;x++){
+  const i=y*GX+x;
+  if(x>0)d[i]=Math.min(d[i],d[i-1]+1);
+  if(y>0){d[i]=Math.min(d[i],d[i-GX]+1);if(x>0)d[i]=Math.min(d[i],d[i-GX-1]+diag);if(x<GX-1)d[i]=Math.min(d[i],d[i-GX+1]+diag)}
+ }
+ for(let y=GY-1;y>=0;y--)for(let x=GX-1;x>=0;x--){
+  const i=y*GX+x;
+  if(x<GX-1)d[i]=Math.min(d[i],d[i+1]+1);
+  if(y<GY-1){d[i]=Math.min(d[i],d[i+GX]+1);if(x>0)d[i]=Math.min(d[i],d[i+GX-1]+diag);if(x<GX-1)d[i]=Math.min(d[i],d[i+GX+1]+diag)}
+  // Sign and units are applied after both sweeps.
+ }
+ for(let i=0;i<d.length;i++)d[i]*=wet[i]?CELL:-CELL;
+ fields.set(key,d);return d;
+}
+function rasterURL(a,b,t,sed){
+ const cv=document.createElement('canvas');cv.width=GX;cv.height=GY;
+ const cx=cv.getContext('2d'),im=cx.createImageData(GX,GY),px=im.data;
+ const [dn,de]=RV[RV.length-1]; // existing map's modern lower-river reference point
+ for(let y=0;y<GY;y++)for(let x=0;x<GX;x++){
+  const i=y*GX+x,v=a[i]*(1-t)+b[i]*t;let show=v>=0;
+  if(sed){
+   // 0.25 m/km illustrative low-gradient assumption; 5 km taper is a chosen
+   // scenario window, not a measured ancient sediment footprint.
+   const dist=Math.hypot(WEST+(x+.5)*CELL-de,NORTH-(y+.5)*CELL-dn);
+   const shift=sed/100/.25*1000*Math.max(0,1-dist/5000);
+   show=v<0&&v+shift>=0;
+  }
+  if(show){const j=i*4;px[j]=sed?38:152;px[j+1]=sed?108:193;px[j+2]=sed?150:212;px[j+3]=sed?((x+y)%4===0?125:225):255}
+ }
+ cx.putImageData(im,0,0);return cv.toDataURL('image/png');
+}
+function removeRaster(layer){if(layer&&map.hasLayer(layer))map.removeLayer(layer)}
+function updateRasters(k){
+ if(!k){removeRaster(earlyLayer);removeRaster(sedLayer);return}
+ const ancient=k==='P';
+ // Quantize only the illustration, not the displayed date; fixed endpoints.
+ const modelYear=Math.min(900,Math.max(FIRST_YEAR,Math.round(year/25)*25));
+ const aKey=ancient?'2.5':k,bKey=ancient?'K':k;
+ const t=ancient?(900-modelYear)/(900-LITORINA_YEAR):0;
+ if(ancient){
+  const token=String(modelYear);
+  if(token!==earlyKey||!earlyLayer){
+   const url=rasterURL(shoreField(aKey),shoreField(bKey),t,0);
+   if(!earlyLayer)earlyLayer=L.imageOverlay(url,gridBounds,{pane:'meri',interactive:false,opacity:seaFillOpacity()});
+   else earlyLayer.setUrl(url);
+   earlyKey=token;
+  }
+  earlyLayer.setOpacity(seaFillOpacity());if(!map.hasLayer(earlyLayer))earlyLayer.addTo(map);
+ }else removeRaster(earlyLayer);
+ if(sedCm>0){
+  const token=[aKey,bKey,t,sedCm].join(':');
+  if(token!==sedKey||!sedLayer){
+   const url=rasterURL(shoreField(aKey),shoreField(bKey),t,sedCm);
+   if(!sedLayer)sedLayer=L.imageOverlay(url,gridBounds,{pane:'meri',interactive:false,opacity:.9});
+   else sedLayer.setUrl(url);
+   sedKey=token;
+  }
+  if(!map.hasLayer(sedLayer))sedLayer.addTo(map);sedLayer.bringToFront();
+ }else removeRaster(sedLayer);
+}
 
 function seaFillOpacity(){return base==='rel'?.76:.42}
-function updateSeaStyle(){if(seaLayer)seaLayer.setStyle({fillOpacity:seaFillOpacity()})}
+function updateSeaStyle(){if(seaLayer)seaLayer.setStyle({fillOpacity:seaFillOpacity()});if(earlyLayer)earlyLayer.setOpacity(seaFillOpacity())}
 function updateSea(){
  if(!ready)return;
- const k=seaOn?(kv?'K':seaKey(year)):'';
- if(k){
+ const k=seaOn?(kv?'K':year<900?'P':seaKey(year)):'';
+ if(k&&k!=='P'){
   if(!seaLayer){
    seaLayer=L.polygon(getSeaPoly(k),{pane:'meri',color:'#2b617d',weight:1.5,opacity:.75,fillColor:'#98c1d4',fillOpacity:seaFillOpacity(),fillRule:'evenodd',interactive:false,smoothFactor:.6,className:'meri'}).addTo(map);
    curSeaKey=k;
@@ -84,7 +172,7 @@ function updateSea(){
    if(!map.hasLayer(seaLayer))seaLayer.addTo(map);
    updateSeaStyle();
   }
-  if(!kv){
+  if(!kv&&year>=900){
    if(!map.hasLayer(riverLayer))riverLayer.addTo(map);
    if(!map.hasLayer(seaLabels))seaLabels.addTo(map);
   }else{
@@ -96,9 +184,10 @@ function updateSea(){
   if(map.hasLayer(riverLayer))map.removeLayer(riverLayer);
   if(map.hasLayer(seaLabels))map.removeLayer(seaLabels);
  }
+ updateRasters(k);
  const note=$('tmsea-note');
  if(note){
-  note.textContent=kv?'Litoriinameri (+12…18 m)':seaOn?(k==='0.5'?'Rannajoon tänase lähedal':'Rannajoon u +'+k.replace('.',',')+' m'):'';
+  note.textContent=!seaOn?'':(kv?'Litoriinameri · hinnang':k==='P'?'Rannajoon · oletuslik mudel':k==='0.5'?'Rannajoon tänase lähedal':'Rannajoon u +'+k.replace('.',',')+' m')+(sedCm?' · setete eemaldus '+sedCm+' cm':'');
  }
  const stBtn=$('tmstone');if(stBtn)stBtn.setAttribute('aria-pressed',String(kv));
  const exBtn=$('tmstone-exit');if(exBtn)exBtn.hidden=!kv;
@@ -122,14 +211,14 @@ function setBase(b){
 
 function updateTimeUI(){
  const sl=$('tmslider'),yr=$('tmyear'),er=$('tmera');
- const label=kv?'u 5500 eKr':(year<1000?'enne 1000':String(year));
+ const label=kv?'u 5500 eKr':year<0?Math.abs(year)+' eKr':String(year);
  if(sl){
   sl.value=String(pos);
   sl.style.setProperty('--val',(pos/10)+'%');
   sl.setAttribute('aria-valuetext',label);
  }
  if(yr)yr.textContent=label;
- if(er)er.textContent=kv?'Litoriinameri':TM.E[eraIndex(year)][0];
+ if(er)er.textContent=kv?'Litoriinamere maksimum':year===FIRST_YEAR?'I1 esiisa ajastu (u)':year<900?'Esiaeg':TM.E[eraIndex(year)][0];
 }
 
 function syncPlaces(){
@@ -158,7 +247,7 @@ function setPos(newPos,keepSel){
 }
 
 function setYear(targetYear,keepSel){
- year=Math.max(900,Math.min(1940,Math.round(targetYear)));
+ year=Math.max(FIRST_YEAR,Math.min(1940,Math.round(targetYear)||1));
  pos=yearToPos(year);
  if(kv)kv=false;
  updateTimeUI();
@@ -288,16 +377,16 @@ function play(){
  clearPlace();
  closeMenus();
  $('tmreswrap').hidden=true;
- if(kv){kv=false;updateTimeUI();updateSea()}
+ if(kv){kv=false;updateTimeUI();updateSea();syncPlaces()}
  playing=true;
  const btn=$('tmpl');
  btn.classList.add('on');btn.setAttribute('aria-label','Peata');btn.title='Peata';
  if(pos>=995)setPos(0,true);
  if(calm){
   redTimer=setInterval(()=>{
-   const ny=Math.min(1940,year+25);
-   setYear(ny,true);
-   if(ny>=1940)stop();
+   const next=Math.min(1000,pos+40);
+   setPos(next,true);
+   if(next>=1000)stop();
   },1200);
   return;
  }
@@ -358,7 +447,7 @@ function build(){
  };
  $('tmsea-on').onchange=e=>{
   seaOn=e.target.checked;
-  if(!seaOn&&kv){kv=false;updateTimeUI()}
+  if(!seaOn&&kv){kv=false;updateTimeUI();syncPlaces()}
   updateSea();
  };
  $('tmstone').onclick=()=>{
@@ -369,14 +458,16 @@ function build(){
    $('tmsea-on').checked=true;
    closeMenus();
    updateTimeUI();
-   updateSea();
+   updateSea();syncPlaces();
    map.flyToBounds([[6509000,503000],[6523500,519000]],{...pad(),duration:calm?0:1});
   }else{
    updateTimeUI();
-   updateSea();
+   updateSea();syncPlaces();
   }
  };
- $('tmstone-exit').onclick=()=>{kv=false;updateTimeUI();updateSea()};
+ $('tmstone-exit').onclick=()=>{kv=false;updateTimeUI();updateSea();syncPlaces()};
+ $('tmi1').onclick=()=>{stop();closeMenus();seaOn=true;$('tmsea-on').checked=true;setYear(FIRST_YEAR,false);shore()};
+ $('tmsed').oninput=e=>{sedCm=+e.target.value;$('tmsed-value').textContent=sedCm+' cm';updateSea()};
  $('tmshore').onclick=()=>{
   stop();
   closeMenus();
@@ -384,8 +475,8 @@ function build(){
   updateSea();
   shore();
  };
- $('tmregion').onclick=()=>{stop();closeMenus();if(kv){kv=false;updateTimeUI();updateSea()}map.fitBounds(TM.P.map(ll),{...pad(),animate:!calm})};
- $('tmhome').onclick=()=>{stop();if(kv){kv=false;updateTimeUI();updateSea()}home(!calm)};
+ $('tmregion').onclick=()=>{stop();closeMenus();if(kv){kv=false;updateTimeUI();updateSea();syncPlaces()}map.fitBounds(TM.P.map(ll),{...pad(),animate:!calm})};
+ $('tmhome').onclick=()=>{stop();if(kv){kv=false;updateTimeUI();updateSea();syncPlaces()}home(!calm)};
 
  const sl=$('tmslider');
  sl.addEventListener('pointerdown',stop);
