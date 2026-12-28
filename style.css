@@ -564,3 +564,11 @@ body[data-page="kohad"] #vl .vf2 .hit{outline:2px solid var(--red);outline-offse
 #tm #tmcompare-legend{flex-basis:100%;font-size:13px;color:var(--soft)}
 #tm #tmcompare-legend[hidden]{display:none}
 #tm .tm-compare-line{display:inline-block;width:28px;border-top:3px dashed light-dark(#713f8d,#c6a9da);vertical-align:middle;margin-right:5px}
+
+/* Esiaja orientiirid: samad märgid, selge eristus ajastukohast. */
+#tm .mk.ref .g{outline:1px dashed #fffdfb;outline-offset:2px;opacity:.88}
+#tm .mk.ref .n{font-weight:600}
+#tm #tmref-note{font:600 12px/1.2 "Source Sans 3",sans-serif;color:var(--soft)}
+#tm #tmref-note[hidden]{display:none}
+#tm .tm-chk:has(input:disabled){opacity:.55;cursor:default}
+#tm .tm-sheet button[data-era]{cursor:pointer}
