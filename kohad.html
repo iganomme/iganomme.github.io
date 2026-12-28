@@ -2,23 +2,35 @@
 <html lang="et"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kohad ja nimed – Iganõmme</title>
 <meta name="description" content="Suguvõsa talud, mõisad ja külad kaardil ning perekonnanimede Monop, Iganõmme ja Arras päritolu."><meta name="referrer" content="no-referrer"><link rel="canonical" href="https://iganomme.github.io/kohad.html">
 <meta property="og:title" content="Kohad ja nimed – Iganõmme"><meta property="og:description" content="Suguvõsa talud, mõisad ja külad kaardil ning perekonnanimede Monop, Iganõmme ja Arras päritolu."><meta property="og:image" content="https://lh3.googleusercontent.com/d/1bGvWk-m6f2RfD5UsERFRZUlSForxj8FA=w1200"><meta property="og:url" content="https://iganomme.github.io/kohad.html"><meta property="og:type" content="website">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="style.css?v=44"></head>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="style.css?v=45"></head>
 <body data-page="kohad"><div class="top band"><div class="in"><a class="brand" href="./">Iganõmme</a><nav aria-label="Lehed"><a href="sugupuu.html">Sugupuu</a><a href="inimesed.html">Inimesed</a><a href="lood.html">Lood</a><a href="kohad.html" aria-current=page>Kohad ja nimed</a><a href="uurimus.html">Uurimus</a><a href="fotod.html">Fotod</a><a href="allikad.html">Allikad</a></nav></div></div><div class="belt" aria-hidden="true"></div>
 <main><div class="band ph"><div class="in"><h1>Kohad ja nimed</h1><p>Kus pere elas, kust tulid perekonnanimed ja kuidas neid sajandite jooksul kirjutati.<span class="jl"><a href="#map">Kaart</a><a href="#nimed">Perekonnanimed</a><a href="#vars">Nimekujud</a></span></p></div></div><section class="band txt" id="map" hidden><div class="in"><h2 data-h="map"></h2><p data-p="map"></p><div id="tm"><div class="tmw">
-<div id="tmmode" role="group" aria-label="Kaardi vaade">
-<button type="button" data-m="1">Suguvõsa teekond</button>
-<button type="button" data-m="0">Ajalooline atlas</button>
-<button type="button" data-m="2">Tõendikaart</button></div>
-<div class="tmtools" aria-label="Kaardi tööriistad"><button type="button" id="tmhome">Taluvaade</button><button type="button" id="tmregion">Kogu piirkond</button><button type="button" id="tmauto">Ajastu kaart</button><button type="button" id="tmfs" class="ic" aria-label="Täisekraan" title="Täisekraan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><details class="tmm" id="tmb1"><summary>Kaardipõhi</summary><div id="tmbase"></div></details><details class="tmm" id="tmb2"><summary>Märgid</summary><div id="tml"></div></details><label id="tmroute"><input type="checkbox" checked id="tmshow"> Näita seoseid</label><label id="tmr" hidden><input type="checkbox" id="tmrc"> <span><i>5 ja </i>10 km<i> ring</i></span></label></div>
-
-<div class="tmcanvas"><div id="tmg" role="region" aria-label="Kullamaa ja Märjamaa kandi kaart ajas"></div><p id="tmstatus" role="status" hidden></p><span class="tmcredit">Kaardid: Maa- ja Ruumiamet</span></div>
+<div class="tmhead">
+<div id="tmmode" role="group" aria-label="Kaardi vaade"><button type="button" data-m="1">Suguvõsa teekond</button><button type="button" data-m="0">Ajalooline atlas</button><button type="button" data-m="2">Tõendikaart</button></div>
+<div class="tmtools" aria-label="Kaardi tööriistad">
+<div class="tmsearch"><label class="vh1" for="tmsearch">Otsi kohta</label><input id="tmsearch" type="search" placeholder="Otsi kohta…" autocomplete="off" aria-controls="tmresults"><div class="tmreswrap" id="tmreswrap" hidden><p id="tmcount" role="status"></p><ul id="tmresults"></ul></div></div>
+<details class="tmm" id="tmb1"><summary>Kaardipõhi</summary><div id="tmbase"></div></details>
+<details class="tmm" id="tmb2"><summary>Märgid</summary><div id="tml"></div></details>
+<label class="tmtog" id="tmroute"><input type="checkbox" checked id="tmshow"><span>Seosed</span></label>
+<label class="tmtog" id="tmr" hidden><input type="checkbox" id="tmrc"><span><i>5 ja </i>10 km</span></label>
+<button type="button" id="tmfs" class="ic" aria-label="Täisekraan" title="Täisekraan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+</div>
+<div class="tmcanvas">
+<div id="tmg" role="region" aria-label="Kullamaa ja Märjamaa kandi kaart ajas"></div>
+<div class="tmview" role="group" aria-label="Kaardi ulatus"><button type="button" id="tmhome">Taluvaade</button><button type="button" id="tmregion">Kogu piirkond</button></div>
+<p id="tmstatus" role="status" hidden></p>
+<span class="tmcredit">Kaardid: Maa- ja Ruumiamet</span>
+</div>
 <aside class="tmside" aria-label="Kaardi info ja kohad">
-<div class="tmsearch"><label for="tmsearch">Otsi kohta</label><input id="tmsearch" type="search" placeholder="nt Peedu, Koluvere" autocomplete="off"><p id="tmcount" role="status"></p><ul id="tmresults" hidden></ul></div>
-<label id="tmfilter" hidden>Isikulehe kindlusaste<select id="tmconf"><option value="">Kõik</option></select></label>
 <div id="tmx" aria-live="polite" hidden></div>
+<div id="tmover">
 <div class="tmcard" id="tme" aria-live="polite"></div>
-<div id="tminfo"></div>
-<div id="tmsteps" aria-label="Isikud ja kohad"></div></aside>
+<div id="tmfilter" hidden><label for="tmconf">Isikulehe kindlusaste</label><select id="tmconf"><option value="">Kõik</option></select></div>
+<p id="tminfo"></p>
+<div id="tmsteps" aria-label="Isikud ja kohad"></div>
+</div>
+</aside>
 <div class="tmbar"><button type="button" id="tmpl" aria-label="Mängi läbi"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M7 4l13 8-13 8z"/><path class="b" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><div class="tmtr" id="tmt" role="group" aria-label="Aeg"></div></div>
 </div>
 <details class="tmd"><summary>Kõik kohad nimekirjana</summary><div id="tmq"></div></details>
@@ -29,4 +41,4 @@
 <dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate><h2 id="dt" style="font-size:26px"></h2><div id="fs" style="display:grid;gap:14px"></div><p id="err" role="alert"></p><div class="row"><button class="go" id="save">Salvesta</button><button type="button" id="cancel">Loobu</button><button type="button" id="del" style="margin-left:auto">Kustuta</button></div></form></dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="cd"></defs></svg><dialog id="ck" aria-label="Suur sugupuu"><div class="ct"><input id="ci" type="search" placeholder="Otsi nime" aria-label="Otsi inimest" autocomplete="off"><div id="cf" hidden></div><details id="ckt"><summary id="cks">Suguvõsa</summary><div><div id="cn" role="group" aria-label="Suguvõsad"></div></div></details><details id="ckv"><summary>Näita ja peida<b id="ckn"></b></summary><div><label><input type="checkbox" data-hi="sp"><span>Peida abikaasad</span></label><label><input type="checkbox" data-hi="dead"><span>Peida katkenud harud<small>Alles jäävad harud, mis ulatuvad puul 20. sajandisse</small></span></label><label><input type="checkbox" data-hi="kid"><span>Peida lapsena surnud</span></label><label><input type="checkbox" data-hi="un"><span>Peida tõestamata inimesed<small>Ka oletuslikud esiisad enne Pükso Jaaku</small></span></label><label><input type="checkbox" data-hi="gen"><span>Ainult pealiin<small>Ja iga põlve õed-vennad</small></span></label><p id="ckh" role="status"></p><button type="button" id="ckr">Näita kõiki</button></div></details><button id="cfs">Täisekraan</button><button id="cx" aria-label="Sulge suur sugupuu">×</button></div><div id="cs"><svg id="cv" role="group" aria-label="Sugupuu, lohista ja suumi"><g id="cw"></g></svg><p id="czh">Suumimiseks hoia all Ctrl-klahvi ja keri</p><div id="cl" aria-hidden="true"></div><div class="cz"><button id="zi" aria-label="Suurenda">+</button><button id="zo" aria-label="Vähenda">−</button></div><div class="cb"><button id="ca">Ava kõik</button><button id="cr2">Näita sugulust</button></div><aside id="cp" hidden aria-live="polite"></aside></div></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo" class="sm">Võta tagasi</button></div>
-<script src="data.js?v=46"></script><script src="app.js?v=38"></script><script src="leaflet.js"></script><script src="map.js?v=41"></script></body></html>
+<script src="data.js?v=46"></script><script src="app.js?v=38"></script><script src="leaflet.js"></script><script src="map.js?v=42"></script></body></html>
