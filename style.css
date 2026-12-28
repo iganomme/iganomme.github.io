@@ -554,3 +554,13 @@ body[data-page="kohad"] #vl .vf2 .hit{outline:2px solid var(--red);outline-offse
 #tm #tmsed{width:100%;margin:0;accent-color:light-dark(#2b617d,#89bdd6);cursor:pointer}
 #tm .tm-sea-ctrls small{flex:1 0 100%;font-size:12px;line-height:1.35;color:var(--soft)}
 #tm .tm-sea-note{white-space:normal}
+
+/* Ajakaardi võrdlus ja kiirvalik, ka puuteekraanil. */
+.leaflet-merivordlus-pane{pointer-events:none}
+#tm .tm-quick{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:12px}
+#tm .tm-quick .tm-pop-btn{min-height:40px;padding:7px 12px;font-size:14px}
+#tm .tm-compare{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:4px 6px;font-size:14px;color:var(--ink);cursor:pointer}
+#tm .tm-compare input{accent-color:#713f8d;width:17px;height:17px;margin:0}
+#tm #tmcompare-legend{flex-basis:100%;font-size:13px;color:var(--soft)}
+#tm #tmcompare-legend[hidden]{display:none}
+#tm .tm-compare-line{display:inline-block;width:28px;border-top:3px dashed light-dark(#713f8d,#c6a9da);vertical-align:middle;margin-right:5px}
