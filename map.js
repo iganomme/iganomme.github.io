@@ -47,9 +47,10 @@ const off=new Set(['h']),M={};
 const P=id=>TM.P.find(p=>p.i===id),ll=p=>[p.N,p.E];
 let referencesOn=true;
 const early=()=>kv||year<900;
-const isReference=p=>early();
-const vis=p=>{if(off.has(p.k))return false;if(early())return referencesOn;const[a,b]=span(p);return ARCH.has(p.k)?year>=a&&year<=b:year>=a};
-const dim=p=>!early()&&!ARCH.has(p.k)&&year>span(p)[1];
+const context=()=>early()||year>1940;
+const isReference=p=>context();
+const vis=p=>{if(off.has(p.k))return false;if(context())return referencesOn;const[a,b]=span(p);return ARCH.has(p.k)?year>=a&&year<=b:year>=a};
+const dim=p=>!context()&&!ARCH.has(p.k)&&year>span(p)[1];
 const narrow=()=>matchMedia('(max-width:760px)').matches;
 const closeMenus=()=>{document.querySelectorAll('#tm .tmm').forEach(o=>o.open=false)};
 
@@ -200,7 +201,7 @@ function updateSea(){
    updateSeaStyle();
   }
  }else if(seaLayer&&map.hasLayer(seaLayer))map.removeLayer(seaLayer);
- const showGeography=early()?referencesOn:seaOn;
+ const showGeography=context()?referencesOn:seaOn;
  if(showGeography){
   if(!map.hasLayer(riverLayer))riverLayer.addTo(map);
   if(!map.hasLayer(seaLabels))seaLabels.addTo(map);
@@ -214,8 +215,9 @@ function updateSea(){
   if(!map.hasLayer(compareLayer))compareLayer.addTo(map);
  }else if(compareLayer&&map.hasLayer(compareLayer))map.removeLayer(compareLayer);
  $('tmcompare').disabled=!seaOn;
- $('tmref-note').hidden=!early()||!referencesOn;
- $('tmrefs').disabled=!early();
+ $('tmref-note').hidden=!context()||!referencesOn;
+ $('tmref-note').textContent=early()?'Hilisemad kohad ja praegune jõgi · orientiirid':'Ajaloolised kohad · orientiirid';
+ $('tmrefs').disabled=!context();
  $('tmcompare-legend').hidden=!(k&&compareOn);
  const note=$('tmsea-note');
  if(note){
@@ -260,7 +262,7 @@ function syncPlaces(){
   if(vis(p)){if(!map.hasLayer(m))m.addTo(map)}
   else if(map.hasLayer(m))map.removeLayer(m);
  });
- if(sel&&(!vis(P(sel))||(!$('tmx').hidden&&$('tmx').dataset.ref!==String(early()))))clearPlace();
+ if(sel&&(!vis(P(sel))||(!$('tmx').hidden&&$('tmx').dataset.ref!==String(context()))))clearPlace();
  paint();
 }
 
@@ -349,7 +351,7 @@ function pick(i,fly,forceYear=false){
  stop();
  closeMenus();
  $('tmreswrap').hidden=true;
- const reference=early()&&!forceYear;
+ const reference=context()&&!forceYear;
  if(!reference&&kv)kv=false;
  if(reference&&!referencesOn){referencesOn=true;$('tmrefs').checked=true}
  if(off.has(p.k)){off.delete(p.k);keys()}
@@ -366,7 +368,7 @@ function pick(i,fly,forceYear=false){
  const sheet=$('tmx');sheet.dataset.ref=String(reference);
  const imgAlt=p.ia?h(p.ia):p.k==='r'?'Maapinna reljeef: '+h(p.n):p.vk?'Väljalõige vanast kaardist: '+h(p.vk[0]):h(p.n);
  sheet.innerHTML=`<div class="tmx-top"><span class="kd k-${p.k}"><span class="gi">${ico(p.k)}</span>${h(K1[p.k])}${p.yr?' · '+h(p.yr):''}</span><button type="button" class="tmx-x" aria-label="Sulge">×</button></div>`+
-  `<h3>${h(p.n)}</h3>`+(reference?'<p class="tmx-u">Orientiir hilisemast ajast; ei tõenda selle paiga olemasolu valitud ajastul.</p>':'')+`<p>${h(p.t)}</p>`+
+  `<h3>${h(p.n)}</h3>`+(reference?'<p class="tmx-u">Orientiir teisest ajast; ei tõenda selle paiga olemasolu valitud ajastul.</p>':'')+`<p>${h(p.t)}</p>`+
   (p.u===1?'<p class="tmx-u">Asukoht või vanus on ligikaudne.</p>':'')+
   (p.tn||p.vk?`<dl>${p.tn?`<dt>Täna</dt><dd>${h(p.tn)}</dd>`:''}${p.vk?`<dt>Vanimal kaardil</dt><dd>${p.vk[2]?`„${h(p.vk[0])}“, <a href="${h(p.vk[2])}" target="_blank" rel="noopener">${h(p.vk[1])}</a>`:(p.vk[0]?`„${h(p.vk[0])}“, `:'')+h(p.vk[1])}</dd>`:''}</dl>`:'')+
   (p.im?`<a class="im" href="${h(p.il||p.im)}" target="_blank" rel="noopener"><img src="${h(p.im)}" loading="lazy" alt="${imgAlt}">${p.ir?`<small>Foto: ${h(p.ir)}</small>`:''}</a>`:'')+
