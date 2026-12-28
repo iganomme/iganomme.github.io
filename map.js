@@ -63,7 +63,7 @@ function getSeaPoly(k){
  return polyCache.get(k);
 }
 const RV=(()=>{const n=TM.J.split(' ').map(Number),o=[];let x=0,y=0;for(let i=0;i<n.length;i+=2){x+=n[i];y+=n[i+1];o.push([6525000-y*10,484000+x*10])}return o})();
-let seaLayer=null,curSeaKey='';
+let seaLayer=null,curSeaKey='',compareLayer=null,compareOn=false;
 const riverLayer=L.polyline(RV,{pane:'meri',color:'#2b617d',weight:2.2,opacity:.82,dashArray:'5 4',interactive:false});
 const seaLabels=L.layerGroup();
 const addSeaLabel=(N,E,t,c)=>L.marker([N,E],{interactive:false,keyboard:false,zIndexOffset:-600,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="mln ${c}">${t}</span>`})}).addTo(seaLabels);
@@ -129,13 +129,20 @@ function rasterURL(a,b,t,sed){
  cx.putImageData(im,0,0);return cv.toDataURL('image/png');
 }
 function removeRaster(layer){if(layer&&map.hasLayer(layer))map.removeLayer(layer)}
+// Männik 2018, lk 16: uurimisala keskosa u 16 m (7500 a.t.) ja
+// u 6 m (3000 a.t.); 900. a 2,5 m on senise kaardi lähtekiht.
+// Aastad ümardatud; tasemed kaaluvad kaugusvälja, mitte ei määra kõrgusjoont.
+function paleoLevel(y){
+ const yr=Math.max(LITORINA_YEAR,Math.min(900,y));
+ return yr<=-1000?16+(6-16)*(yr-LITORINA_YEAR)/(-1000-LITORINA_YEAR):6+(2.5-6)*(yr+1000)/1900;
+}
 function updateRasters(k){
  if(!k){removeRaster(earlyLayer);removeRaster(sedLayer);return}
  const ancient=k==='P';
  // Quantize only the illustration, not the displayed date; fixed endpoints.
  const modelYear=Math.min(900,Math.max(FIRST_YEAR,Math.round(year/25)*25));
  const aKey=ancient?'2.5':k,bKey=ancient?'K':k;
- const t=ancient?(900-modelYear)/(900-LITORINA_YEAR):0;
+ const t=ancient?(paleoLevel(modelYear)-2.5)/(16-2.5):0;
  if(ancient){
   const token=String(modelYear);
   if(token!==earlyKey||!earlyLayer){
@@ -185,9 +192,15 @@ function updateSea(){
   if(map.hasLayer(seaLabels))map.removeLayer(seaLabels);
  }
  updateRasters(k);
+ if(k&&compareOn){
+  if(!compareLayer)compareLayer=L.polygon(getSeaPoly('0.5'),{pane:'merivordlus',color:'#713f8d',weight:2.5,opacity:.9,dashArray:'7 5',fill:false,interactive:false,smoothFactor:.6});
+  if(!map.hasLayer(compareLayer))compareLayer.addTo(map);
+ }else if(compareLayer&&map.hasLayer(compareLayer))map.removeLayer(compareLayer);
+ $('tmcompare').disabled=!seaOn;
+ $('tmcompare-legend').hidden=!(k&&compareOn);
  const note=$('tmsea-note');
  if(note){
-  note.textContent=!seaOn?'':(kv?'Litoriinameri · hinnang':k==='P'?'Rannajoon · oletuslik mudel':k==='0.5'?'Rannajoon tänase lähedal':'Rannajoon u +'+k.replace('.',',')+' m')+(sedCm?' · setete eemaldus '+sedCm+' cm':'');
+  note.textContent=!seaOn?'':(kv?'Litoriinameri · hinnang':k==='P'?'Oletuslik mudel · u +'+Math.round(paleoLevel(year))+' m':k==='0.5'?'Rannajoon tänase lähedal':'Rannajoon u +'+k.replace('.',',')+' m')+(sedCm?' · setete eemaldus '+sedCm+' cm':'');
  }
  const stBtn=$('tmstone');if(stBtn)stBtn.setAttribute('aria-pressed',String(kv));
  const exBtn=$('tmstone-exit');if(exBtn)exBtn.hidden=!kv;
@@ -236,6 +249,7 @@ function setPos(newPos,keepSel){
  pos=Math.max(0,Math.min(1000,Math.round(newPos)));
  const nextYear=posToYear(pos);
  const changed=nextYear!==year||kv;
+ const enterEarly=seaOn&&!kv&&year>=900&&nextYear<900;
  year=nextYear;
  if(kv)kv=false;
  updateTimeUI();
@@ -243,6 +257,7 @@ function setPos(newPos,keepSel){
   updateSea();
   if(!keepSel&&sel&&!vis(P(sel)))clearPlace();
   syncPlaces();
+  if(enterEarly&&!playing)shore();
  }
 }
 
@@ -416,6 +431,7 @@ function build(){
   layer.on('load',()=>{if(base===key&&failed){$('tmstatus').textContent=loaded?'Osa kaardipildist ei laaditud. Proovi teist kaardipõhja.':'Kaardipõhi ei laaditud. Proovi teist kaardipõhja; kohamärgid jäävad alles.';$('tmstatus').hidden=false}});
  });
  map.createPane('meri').style.zIndex=250;
+ map.createPane('merivordlus').style.zIndex=255;
  under.addTo(map);
  home(false);
  ready=true;
@@ -475,6 +491,12 @@ function build(){
   updateSea();
   shore();
  };
+ $('tmquick').onclick=e=>{
+  const btn=e.target.closest('button[data-year]');
+  if(btn){stop();closeMenus();seaOn=true;$('tmsea-on').checked=true;setYear(+btn.dataset.year,false);if(year<900)shore();else home(!calm)}
+ };
+ $('tmquick-shore').onclick=()=>$('tmshore').click();
+ $('tmcompare').onchange=e=>{compareOn=e.target.checked;updateSea();if(compareOn)shore()};
  $('tmregion').onclick=()=>{stop();closeMenus();if(kv){kv=false;updateTimeUI();updateSea();syncPlaces()}map.fitBounds(TM.P.map(ll),{...pad(),animate:!calm})};
  $('tmhome').onclick=()=>{stop();if(kv){kv=false;updateTimeUI();updateSea();syncPlaces()}home(!calm)};
 
