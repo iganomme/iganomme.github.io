@@ -548,3 +548,9 @@ body[data-page="kohad"] #vl .vf2 .hit{outline:2px solid var(--red);outline-offse
 @media(prefers-reduced-motion:reduce){
  #tm *,#tm *::before,#tm *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+/* Ajakaardi setete katse — eraldi kontroll ja loetav seletus. */
+#tm .tm-sea-ctrls .tmop{flex:1 0 100%;display:grid;grid-template-columns:1fr;gap:4px;padding:8px 0 0}
+#tm .tm-sea-ctrls .tmop span{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#tm #tmsed{width:100%;margin:0;accent-color:light-dark(#2b617d,#89bdd6);cursor:pointer}
+#tm .tm-sea-ctrls small{flex:1 0 100%;font-size:12px;line-height:1.35;color:var(--soft)}
+#tm .tm-sea-note{white-space:normal}
