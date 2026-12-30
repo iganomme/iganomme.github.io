@@ -64,7 +64,7 @@
 .t-evidence b{font-size:.86rem}
 .t-evidence small{display:block;color:var(--soft)}
 .t-evidence p{margin:4px 0!important}
-.t-coverage{margin:18px 0 0;border:1px solid var(--line);padding:13px 15px;border-radius:10px;font-size:.87rem}
+.t-events{padding:0;list-style:none;margin:8px 0;max-height:420px;overflow:auto;overscroll-behavior:contain}.t-events li{padding:9px 5px;border-bottom:1px solid var(--line);font-size:.82rem}.t-events li.t-event-active{background:var(--tint)}.t-events li b{display:block;margin-top:5px}.t-event-year{font-variant-numeric:tabular-nums;font-weight:650}.t-events small{display:block;overflow-wrap:anywhere}.t-events li p{margin:5px 0!important}.t-coverage{margin:18px 0 0;border:1px solid var(--line);padding:13px 15px;border-radius:10px;font-size:.87rem}
 .t-coverage summary{cursor:pointer;font-weight:600}
 .t-zone-label{font-family:inherit;color:#22382f;font-weight:700;font-size:12px;line-height:1.13;text-align:center;padding:1px 3px;background:rgba(255,255,255,.82);border:0;border-radius:3px;box-shadow:none;white-space:nowrap;pointer-events:none}
 .t-zone-label::before{display:none}
@@ -100,6 +100,7 @@
      <button id="t-reset" type="button">Kogu piirkond</button><button id="t-farms" type="button">Iganõmme ja Laukna</button>
      <label><input id="t-reference" type="checkbox" checked> 1917 võrdluspiir</label>
      <label><input id="t-parcels" type="checkbox"> 1930–1944 talukrundid</label>
+     <label><input id="t-owner-colors" type="checkbox"> Omaniku/valdaja teate värv</label>
      <label><input id="t-labels" type="checkbox" checked> Nimed</label>
      <label><input id="t-raster" type="checkbox" checked> 1930–1944 katastrikaart</label>
     </div>
@@ -117,8 +118,9 @@
  </div>
  <details class="t-coverage"><summary>Kaardi allikad ja täpsus</summary>
   <ul>
-   <li>Rahvusarhiivi <a href="https://geoportaal.maaruum.ee/index.php?fatlayerid=ma_aj_haldus1917_moisamaa&amp;lang_id=1&amp;page_id=912&amp;plugin_act=getfatlayerid">mõisamaade kiht kuni 1917</a> sisaldab ajalooliste mõisate territooriume, mitte kõigi nende maade kinnistusraamatu omanikke. Värvid eristavad mõisaid ning kirikumõisa. Kaardistamata maa ei tähenda riigimaad.</li>
+   <li>Rahvusarhiivi <a href="https://geoportaal.maaruum.ee/index.php?fatlayerid=ma_aj_haldus1917_moisamaa&amp;lang_id=1&amp;page_id=912&amp;plugin_act=getfatlayerid">mõisamaade kiht kuni 1917</a> sisaldab ajalooliste mõisate territooriume, mitte kõigi nende maade kinnistusraamatu omanikke. Värvid eristavad mõisaid ning kirikumõisa; omaniku/valdaja teate valik värvib viimase teadaoleva registriteate järgi (sama toon võib korduda). Kaardistamata maa ei tähenda riigimaad.</li>
    <li>Varasematel aastatel on 1917. a võrdluspiirid katkendjoonega. Need ei tõenda varasemate mõisate ulatust. 1919. a toon näitab dokumenteeritud mõisa riigistamist, mitte iga varasema mõisamaa krundi riigi omandit.</li>
+   <li><a href="https://www.ra.ee/kinnistud/">Rahvusarhiivi Kinnistute register</a>: dokumenteeritud tehingute ajalugu. Omandamine, pant, läänistus, valdusõigus ja osaline maa eraldi; viimase teate näitamine ei tõenda katkematut omandit. Algaktid vajavad kontrolli Saagas.</li>
    <li>1930–1944 ajalooline katastrikaart on Maa- ja Ruumiameti WMS-kiht <code>kk1940</code>. Kümme pilootkontuuri on kaardilt käsitsi vektoriseeritud, ligikaudse täpsusega. Näidatud on nähtav maatükk, mitte tingimata talu kõik lahustükid. Täpne aasta, pindala ja juriidiline omanik vajavad algplaani või kinnistamisakti.</li>
    <li>1922, 1938, 1959, 1989 ja 2026 halduspiirid ei ole omandipiirid. 1938. a halduspiirid on nähtavad selle aasta vaates ainult taustana. Tänapäeva eraomanike andmeid ei avaldata.</li>
    <li>Allikad: <a href="https://geoportaal.maaruum.ee/est/Teenused/WMS-teenused-p65.html">Maa- ja Ruumiameti WMS/WFS teenused</a>, ajaloolised halduspiirid Rahvusarhiiv. WFS väljavõte Kullamaa–Märjamaa piirkonnast 30.12.2026; 2026 haldusgeomeetriat lihtsustatud. <a href="https://www.ra.ee/vau/index.php/et/page/article/index?menuId=3">Rahvusarhiivi kohaajaloo uurimisjuhis</a>.</li>
@@ -127,5 +129,5 @@
  <noscript><p>Kaart vajab JavaScripti. <a href="atlas-records.html">Allikakirjed</a>.</p></noscript>
 </div></section>
 </main>
-<script src="leaflet.js"></script><script src="atlas-data.js?v=1"></script><script src="atlas-territory-data.js?v=1"></script><script src="atlas-territory.js?v=1"></script>
+<script src="leaflet.js"></script><script src="atlas-data.js?v=1"></script><script src="atlas-territory-data.js?v=1"></script><script src="atlas-ownership.js?v=1"></script><script src="atlas-territory.js?v=2"></script>
 </body></html>
