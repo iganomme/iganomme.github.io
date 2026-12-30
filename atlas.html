@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Maavaldused ajas – Iganõmme</title>
-<meta name="description" content="Kullamaa ja Märjamaa ajaloolised mõisamaad, kirikumaad ja talukrundid. Allikapõhine ajakaart.">
+<meta name="description" content="Kullamaa ja Märjamaa ajaloolised mõisamaad, kirikumaad, talukrundid ja rahvastikuandmed. Allikapõhine ajakaart.">
 <link rel="canonical" href="https://iganomme.github.io/atlas.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="style.css?v=49"><link rel="stylesheet" href="leaflet.css">
 <style>
-.territory {--outline:#43514e;--paper:#f6f5ee}
+.territory{--outline:#43514e;--paper:light-dark(#f6f5ee,#221a1d);--obs-owner:#235789;--obs-farm:#2d6a4f;--obs-pop:#9b2c2c;--obs-claim:#a35d2c}
 .territory .ph{padding:18px 0 16px}
 .territory .ph h1{margin:0 0 4px;font-size:clamp(1.7rem,3.8vw,2.7rem)}
 .territory .ph p{margin:0;color:#fff;max-width:900px}
@@ -18,114 +20,161 @@
 .t-shell{max-width:1500px;margin:auto;padding:16px 18px 32px}
 .t-toolbar{padding:13px 15px;border:1px solid var(--line);border-radius:11px;background:var(--bg);margin-bottom:13px}
 .t-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.t-year{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:750;line-height:1;margin:0;color:var(--red);font-variant-numeric:tabular-nums;min-width:100px}
-.t-year small{display:block;color:var(--soft);font-size:.72rem;font-weight:600;margin-top:6px}
-.t-track{flex:1;min-width:140px}
+.t-slider-row{display:flex;align-items:center;gap:8px;flex:1;min-width:220px}
+.t-year{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:750;line-height:1;margin:0;color:var(--red);font-variant-numeric:tabular-nums;min-width:118px}
+.t-year small{display:block;color:var(--soft);font-size:.73rem;font-weight:600;margin-top:5px}
+.t-track{flex:1;min-width:120px}
 .t-track input{width:100%;margin:0;accent-color:var(--red)}
 .t-ticks{display:flex;justify-content:space-between;font-size:.73rem;color:var(--soft)}
-.t-steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.territory button,.territory select,.territory input[type=search]{border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+.t-modes{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.t-modes button{padding:6px 11px;font-size:.84rem;font-weight:600}
+.t-steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.territory button,.territory select,.territory input[type=search]{border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;min-height:0}
 .territory button{padding:7px 10px;cursor:pointer;font-size:.86rem}
 .territory button:hover,.territory button[aria-pressed=true]{background:var(--tint);border-color:var(--red);color:var(--red)}
 .territory button:disabled{opacity:.42;cursor:default}
+.territory select{padding:5px 8px;font-size:.8rem;width:auto}
 .territory :focus-visible{outline:2px solid var(--red);outline-offset:3px}
-.t-steps button{padding:5px 9px;white-space:nowrap;font-size:.79rem}
-.t-mapgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,335px);gap:13px;align-items:start}
+.t-steps button{padding:5px 9px;white-space:nowrap;font-size:.79rem;flex:none}
+.t-mapgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,355px);gap:13px;align-items:start}
 .t-mapbox{min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper)}
-#territory-map{height:clamp(410px,64vh,760px);background:#e8e7dc;color:#222}
-.t-maptools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:9px 10px;background:var(--bg);border-top:1px solid var(--line)}
-.t-maptools label{display:flex;align-items:center;gap:4px;font-size:.8rem}
-.t-maptools input[type=checkbox]{accent-color:var(--red)}
+#territory-map{height:clamp(410px,64vh,760px);background:#e8e7dc;color:#222;font-family:"Source Sans 3",system-ui,sans-serif}
+.t-maptools{display:flex;gap:7px 10px;flex-wrap:wrap;align-items:center;padding:9px 10px;background:var(--bg);border-top:1px solid var(--line)}
+.t-maptools label{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;font-weight:500;cursor:pointer;white-space:nowrap}
+.t-maptools input[type=checkbox]{accent-color:var(--red);width:auto;margin:0}
+.t-opacity-wrap{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--soft)}
+.t-opacity-wrap input[type=range]{width:78px;accent-color:var(--red);margin:0;padding:0;border:0}
 .t-maptools button{white-space:nowrap}
-.t-note{font-size:.83rem;color:var(--soft);margin:0;padding:9px 11px;background:var(--bg);border-top:1px solid var(--line)}
+.t-note{font-size:.83rem;color:var(--soft);margin:0;padding:9px 11px;background:var(--bg);border-top:1px solid var(--line);max-width:none;white-space:normal}
 .t-legend{display:flex;gap:8px 15px;flex-wrap:wrap;margin:10px 0;font-size:.78rem;color:var(--soft)}
 .t-key{display:inline-flex;align-items:center;gap:6px}
 .t-swatch{width:18px;height:12px;border:1.6px solid #444;border-radius:2px;background:var(--swatch,#e1e1dc);display:inline-block;flex:none}
 .t-swatch.dashed{background:transparent;border-style:dashed}
 .t-swatch.unknown{background:#e1e1dc;border-color:#aaa}
+.t-swatch.pin{width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #444}
+.t-swatch.pin.square{border-radius:3px}
+.t-swatch.pin.diamond{border-radius:2px;transform:rotate(45deg);width:11px;height:11px}
 .t-side{border:1px solid var(--line);border-radius:12px;min-width:0;background:var(--bg);overflow:hidden}
 .t-side-head{padding:13px 14px;border-bottom:1px solid var(--line)}
 .t-side h2{font-size:1.03rem;margin:0 0 7px}
 .t-side-head input{width:100%;padding:8px 9px;box-sizing:border-box;font-size:.85rem}
-.t-small{font-size:.8rem;color:var(--soft)}
-#territory-list{display:grid;gap:4px;max-height:236px;overflow:auto;padding:8px 10px;border-bottom:1px solid var(--line)}
-#territory-list button{display:flex;align-items:center;gap:8px;text-align:left;width:100%;line-height:1.2}
+.t-small{font-size:.8rem;color:var(--soft);max-width:none;white-space:normal}
+#territory-list{display:grid;gap:4px;max-height:256px;overflow:auto;padding:8px 10px;border-bottom:1px solid var(--line)}
+#territory-list button{display:flex;align-items:center;gap:8px;text-align:left;width:100%;line-height:1.22}
 #territory-list button[aria-current=true]{border-color:var(--red);background:var(--tint);box-shadow:inset 3px 0 var(--red)}
-#territory-list small{display:block;color:var(--soft);font-size:.73rem;margin-top:3px}
+#territory-list small{display:block;color:var(--soft);font-size:.73rem;margin-top:2px}
+.t-list-sec{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);padding:6px 2px 2px;margin:0}
+.t-list-body{flex:1;min-width:0}
+.t-badge{display:inline-block;font-size:.69rem;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--tint);color:var(--soft);border:1px solid var(--line);white-space:nowrap;flex:none}
+.t-badge.pop{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.t-badge.alias{color:var(--blue);margin-left:4px;font-weight:600}
 #territory-detail{padding:14px;overflow-wrap:anywhere;line-height:1.45}
-#territory-detail h3{margin:0 0 7px;font-size:1.2rem;line-height:1.2}
-#territory-detail p{font-size:.86rem;margin:9px 0}
-#territory-detail h4{font-size:.89rem;margin:13px 0 4px}
-#territory-detail dl{display:grid;grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);gap:7px 10px;font-size:.82rem;margin:10px 0}
+#territory-detail h3{margin:0 0 7px;font-size:1.18rem;line-height:1.2}
+#territory-detail p{font-size:.86rem;margin:8px 0;max-width:none;white-space:normal}
+#territory-detail h4{font-size:.88rem;margin:13px 0 4px}
+#territory-detail dl{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px 10px;font-size:.82rem;margin:10px 0}
 #territory-detail dt{color:var(--soft)}#territory-detail dd{margin:0;font-weight:600}
+.t-pop-banner{padding:9px 11px;border-radius:8px;background:var(--tint);border-left:4px solid var(--red);margin:9px 0}
+.t-pop-banner strong{display:block;font-size:1.18rem;line-height:1.2;color:var(--red)}
+.t-pop-banner span{display:block;font-size:.79rem;color:var(--soft);margin-top:2px}
+.t-person-links{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.t-person-links a{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--tint);color:var(--blue);font-size:.8rem;font-weight:600;text-decoration:none}
+.t-person-links a:hover{border-color:var(--blue)}
 .t-evidence{border-top:1px solid var(--line);padding-top:7px;margin-top:10px}
 .t-evidence article{border-bottom:1px solid var(--line);padding:7px 0}
 .t-evidence article:last-child{border-bottom:0}
-.t-evidence b{font-size:.86rem}
-.t-evidence small{display:block;color:var(--soft)}
+.t-evidence b{font-size:.85rem}
+.t-evidence small{display:block;color:var(--soft);font-size:.76rem;margin-top:2px}
 .t-evidence p{margin:4px 0!important}
+.t-history-btns{display:grid;gap:4px;margin-top:6px}
+.t-history-btns button{display:flex;gap:8px;align-items:baseline;text-align:left;padding:6px 8px;font-size:.8rem}
+.t-history-btns button b{flex:0 0 38px;font-variant-numeric:tabular-nums;color:var(--red)}
 .t-coverage{margin:18px 0 0;border:1px solid var(--line);padding:13px 15px;border-radius:10px;font-size:.87rem}
 .t-coverage summary{cursor:pointer;font-weight:600}
-.t-zone-label{font-family:inherit;color:#22382f;font-weight:700;font-size:12px;line-height:1.13;text-align:center;padding:1px 3px;background:rgba(255,255,255,.82);border:0;border-radius:3px;box-shadow:none;white-space:nowrap;pointer-events:none}
+.t-coverage li{margin:6px 0}
+.t-zone-label{font-family:inherit;color:#22382f;font-weight:700;font-size:12px;line-height:1.13;text-align:center;padding:1px 4px;background:rgba(255,255,255,.86);border:0;border-radius:3px;box-shadow:none;white-space:nowrap;pointer-events:none}
 .t-zone-label::before{display:none}
 .t-zone-label.small{font-size:10px;font-weight:650}
-.t-legend em{font-style:normal}
-.t-alert{padding:8px 10px;background:#fff2da;color:#634119;border-top:1px solid #e8cc9b;font-size:.82rem}
-@media(max-width:850px){.t-mapgrid{grid-template-columns:1fr}#territory-map{height:clamp(370px,60vh,570px)}.t-shell{padding:11px 9px 25px}.t-year{min-width:84px}.t-side-head{padding:11px 12px}}
-@media(max-width:430px){.t-row{gap:7px}.t-steps{gap:4px}.t-steps button{font-size:.73rem;padding:5px 7px}.t-maptools{gap:6px}.t-maptools label{font-size:.75rem}.t-toolbar{padding:11px 9px}.t-year{min-width:75px}#territory-map{height:385px}.t-note{font-size:.79rem}}
+.t-obs-wrap{background:none;border:0}
+.t-obs-pin{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 7px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.38);color:#fff;font-size:11px;font-weight:700;line-height:1;background:var(--pin,#235789);white-space:nowrap;box-sizing:border-box;transform:translate(-50%,-50%)}
+.t-obs-pin.square{border-radius:5px}
+.t-obs-pin.diamond{border-radius:4px;border-style:dashed}
+.t-obs-pin.pill{border-radius:999px;min-width:34px;padding:0 9px}
+.t-obs-pin.chosen{outline:2.5px solid #c3172b;outline-offset:2px}
+.t-obs-label{background:rgba(255,255,255,.93);color:#1f1a18;border:1px solid rgba(70,60,55,.45);border-radius:4px;font-size:11px;font-weight:700;padding:1px 5px;box-shadow:0 1px 3px rgba(0,0,0,.18);white-space:nowrap}
+.t-obs-label::before{display:none}
+.t-alert{padding:8px 11px;background:light-dark(#fff2da,#332414);color:light-dark(#634119,#f3d5a5);border-top:1px solid light-dark(#e8cc9b,#5e4320);font-size:.82rem}
+.t-focus-btn{margin-top:8px;font-weight:600}
+@media(max-width:850px){.t-mapgrid{grid-template-columns:1fr}#territory-map{height:clamp(370px,58vh,570px)}.t-shell{padding:11px 9px 25px}.t-year{min-width:96px}.t-side-head{padding:11px 12px}}
+@media(max-width:600px){.t-modes,.t-steps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:5px;-webkit-overflow-scrolling:touch}.t-modes button{font-size:.79rem;padding:5px 9px;white-space:nowrap;flex:none}.t-row{gap:8px}.t-year{min-width:0;width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:10px}.t-year small{margin-top:0;font-size:.78rem}.t-slider-row{min-width:0;width:100%;flex:1 1 100%}}
+@media(max-width:430px){.t-maptools{gap:6px}.t-maptools label{font-size:.75rem}.t-toolbar{padding:10px 9px}#territory-map{height:375px}.t-note{font-size:.79rem}}
 </style>
 </head>
 <body class="territory">
 <div class="top band"><div class="in"><a class="brand" href="./">Iganõmme</a><nav aria-label="Lehed"><a href="sugupuu.html">Sugupuu</a><a href="inimesed.html">Inimesed</a><a href="lood.html">Lood</a><a href="kohad.html">Kohad ja nimed</a><a href="atlas.html" aria-current="page">Maa ja rahvas</a><a href="uurimus.html">Uurimus</a><a href="fotod.html">Fotod</a><a href="allikad.html">Allikad</a></nav></div></div>
 <div class="belt" aria-hidden="true"></div>
 <main>
-<header class="band ph"><div class="in"><h1>Maavaldused ajas</h1><p>Vaata mõisate ja kirikumaade piire ning nende hilisemat jagunemist talukruntideks. <a href="atlas-records.html">Kõik allikakirjed ja rahvastik →</a></p></div></header>
+<header class="band ph"><div class="in"><h1>Maavaldused ja rahvastik ajas</h1><p>Mõisate ja kirikumaade piirid, talukrundid ning arhiiviallikate rahvastikuteated ühel kaardil. <a href="atlas-records.html">Kõik allikakirjed tabelvaates →</a></p></div></header>
 <section class="band"><div class="t-shell">
  <div class="t-toolbar">
   <div class="t-row">
-   <div class="t-year"><span id="t-year">1917</span><small id="t-year-kind">Mõisamaad</small></div>
-   <button id="t-prev" aria-label="Eelmine aasta" type="button">◀</button>
-   <div class="t-track"><input id="t-slider" type="range" min="0" max="1" value="0" step="1" aria-label="Ajakaardi aasta"><div class="t-ticks"><span>1456</span><span>Dokumenteeritud aastad</span><span>2026</span></div></div>
-   <button id="t-next" aria-label="Järgmine aasta" type="button">▶</button>
+   <div class="t-year"><span id="t-year">1917</span><small id="t-year-kind">Mõisamaad kuni 1917</small></div>
+   <div class="t-slider-row">
+    <button id="t-prev" aria-label="Eelmine aasta" type="button">◀</button>
+    <div class="t-track"><input id="t-slider" type="range" min="0" max="1" value="0" step="1" aria-label="Ajakaardi aasta"><div class="t-ticks"><span>1456</span><span>Dokumenteeritud aastad</span><span>2026</span></div></div>
+    <button id="t-next" aria-label="Järgmine aasta" type="button">▶</button>
+   </div>
+  </div>
+  <div class="t-modes" role="group" aria-label="Kaardi teemakiht">
+   <button type="button" data-mode="all" aria-pressed="true">Kõik kihid</button>
+   <button type="button" data-mode="manor" aria-pressed="false">Mõisad ja omand</button>
+   <button type="button" data-mode="farm" aria-pressed="false">Talud ja krundid</button>
+   <button type="button" data-mode="population" aria-pressed="false">Rahvastik</button>
   </div>
   <div class="t-steps" aria-label="Ajastute kiirvalik">
-   <button type="button" data-year="1456">1456</button><button type="button" data-year="1732">1732</button><button type="button" data-year="1917">1917 · mõisad</button><button type="button" data-year="1919">1919 · maareform</button><button type="button" data-year="1922">1922</button><button type="button" data-year="1936">1936 · talud</button><button type="button" data-year="1959">1959</button><button type="button" data-year="1989">1989</button><button type="button" data-year="2026">2026</button>
+   <button type="button" data-year="1456">1456</button><button type="button" data-year="1686">1686</button><button type="button" data-year="1712">1712 · katk</button><button type="button" data-year="1732">1732 · talud</button><button type="button" data-year="1782">1782 · rahvas</button><button type="button" data-year="1917">1917 · mõisad</button><button type="button" data-year="1919">1919 · reform</button><button type="button" data-year="1922">1922</button><button type="button" data-year="1936">1936 · krundid</button><button type="button" data-year="1959">1959</button><button type="button" data-year="1989">1989</button><button type="button" data-year="2026">2026</button>
   </div>
  </div>
  <div class="t-mapgrid">
   <div>
    <div class="t-mapbox">
-    <div id="territory-map" role="region" aria-label="Ajalooliste maavalduste polügoonkaart"></div>
+    <div id="territory-map" role="region" aria-label="Ajalooliste maavalduste, talude ja rahvastiku kaart"></div>
     <div class="t-maptools">
      <button id="t-reset" type="button">Kogu piirkond</button><button id="t-farms" type="button">Iganõmme ja Laukna</button>
      <label><input id="t-reference" type="checkbox" checked> 1917 võrdluspiir</label>
      <label><input id="t-parcels" type="checkbox"> 1930–1944 talukrundid</label>
+     <label><input id="t-markers" type="checkbox" checked> Allikamärgid</label>
      <label><input id="t-labels" type="checkbox" checked> Nimed</label>
      <label><input id="t-raster" type="checkbox" checked> 1930–1944 katastrikaart</label>
+     <label class="t-opacity-wrap"><span>Läbip.</span><input id="t-opacity" type="range" min="15" max="100" value="90" aria-label="Katastrikaardi läbipaistvus"></label>
+     <select id="t-basemap" aria-label="Taustakaart"><option value="kaart">Kaart</option><option value="foto">Aerofoto</option><option value="vreljeef">Reljeef</option></select>
     </div>
     <p id="t-note" class="t-note" aria-live="polite"></p>
     <div id="t-alert" class="t-alert" role="status" hidden></div>
    </div>
    <div id="t-legend" class="t-legend" aria-label="Kaardi legend"></div>
-   <p class="t-small"><a href="atlas-records.html">Omandi-, talupidamise ja rahvastikukanded</a> · <a href="kohad.html#vanad-kaardid">Arhiivikaardid</a></p>
+   <p class="t-small"><a href="atlas-records.html">Kõik omandi-, talupidamise ja rahvastikukanded</a> · <a href="kohad.html#vanad-kaardid">Arhiivikaardid</a></p>
   </div>
   <aside class="t-side">
-   <div class="t-side-head"><h2 id="t-list-title">Mõisamaad</h2><p id="t-count" class="t-small" aria-live="polite"></p><input type="search" id="t-search" aria-label="Otsi maavaldust" placeholder="Otsi mõisa või talu…"></div>
-   <div id="territory-list" aria-label="Valitavad maavaldused"></div>
-   <div id="territory-detail" aria-live="polite"><h3>Vali kaardil maa-ala</h3></div>
+   <div class="t-side-head"><h2 id="t-list-title">Mõisamaad</h2><p id="t-count" class="t-small" aria-live="polite"></p><input type="search" id="t-search" aria-label="Otsi maavaldust või allikakirjet" placeholder="Otsi mõisa, talu või inimest…"></div>
+   <div id="territory-list" aria-label="Valitavad maavaldused ja allikakirjed"></div>
+   <div id="territory-detail" aria-live="polite"><h3>Vali kaardil maa-ala või allikamärk</h3></div>
   </aside>
  </div>
  <details class="t-coverage"><summary>Kaardi allikad ja täpsus</summary>
   <ul>
    <li>Rahvusarhiivi <a href="https://geoportaal.maaruum.ee/index.php?fatlayerid=ma_aj_haldus1917_moisamaa&amp;lang_id=1&amp;page_id=912&amp;plugin_act=getfatlayerid">mõisamaade kiht kuni 1917</a> sisaldab ajalooliste mõisate territooriume, mitte kõigi nende maade kinnistusraamatu omanikke. Värvid eristavad mõisaid ning kirikumõisa. Kaardistamata maa ei tähenda riigimaad.</li>
    <li>Varasematel aastatel on 1917. a võrdluspiirid katkendjoonega. Need ei tõenda varasemate mõisate ulatust. 1919. a toon näitab dokumenteeritud mõisa riigistamist, mitte iga varasema mõisamaa krundi riigi omandit.</li>
-   <li>1930–1944 ajalooline katastrikaart on Maa- ja Ruumiameti WMS-kiht <code>kk1940</code>. Kümme pilootkontuuri on kaardilt käsitsi vektoriseeritud, ligikaudse täpsusega. Näidatud on nähtav maatükk, mitte tingimata talu kõik lahustükid. Täpne aasta, pindala ja juriidiline omanik vajavad algplaani või kinnistamisakti.</li>
-   <li>1922, 1938, 1959, 1989 ja 2026 halduspiirid ei ole omandipiirid. 1938. a halduspiirid on nähtavad selle aasta vaates ainult taustana. Tänapäeva eraomanike andmeid ei avaldata.</li>
+   <li>Allikamärgid pärinevad samast <code>atlas-data.js</code> andmestikust: omanik, pandipidaja, vaidluse osaline, peremees ja rahvastikukanne on eri rollid. Rahvastikuandmed (surmade arv, peremeeste arv, majapidamises loetletud isikud) on eri mõõdikud ega ole omavahel summeeritavad.</li>
+   <li>Varasemad üksused nagu Väike-Kullamaa ja Laukna on hõlpsama sirvimise jaoks seotud lähima 1917. a mõisakohaga ja tähistatud eraldi sildiga; neid ei samastata hilisema mõisapiiriga.</li>
+   <li>1930–1944 ajalooline katastrikaart on Maa- ja Ruumiameti WMS-kiht <code>kk1940</code>. Kümme pilootkontuuri on kaardilt käsitsi vektoriseeritud, ligikaudse täpsusega. Täpne aasta, pindala ja juriidiline omanik vajavad algplaani või kinnistamisakti.</li>
+   <li>1922, 1938, 1959, 1989 ja 2026 halduspiirid ei ole omandipiirid. Tänapäeva eraomanike ja elavate inimeste andmeid ei avaldata.</li>
    <li>Allikad: <a href="https://geoportaal.maaruum.ee/est/Teenused/WMS-teenused-p65.html">Maa- ja Ruumiameti WMS/WFS teenused</a>, ajaloolised halduspiirid Rahvusarhiiv. WFS väljavõte Kullamaa–Märjamaa piirkonnast 30.12.2026; 2026 haldusgeomeetriat lihtsustatud. <a href="https://www.ra.ee/vau/index.php/et/page/article/index?menuId=3">Rahvusarhiivi kohaajaloo uurimisjuhis</a>.</li>
   </ul>
  </details>
  <noscript><p>Kaart vajab JavaScripti. <a href="atlas-records.html">Allikakirjed</a>.</p></noscript>
 </div></section>
 </main>
-<script src="leaflet.js"></script><script src="atlas-data.js?v=1"></script><script src="atlas-territory-data.js?v=1"></script><script src="atlas-territory.js?v=1"></script>
+<footer class="band"><div class="in"><p><b>Kui kindel see on?</b><br>Tõestatud: loetud näidatud leheküljelt. Tõenäoline: sobib kõigega, aga otsest tõendit pole. Jälg ja oletus: vajab kontrollimist. Perekonnalt: suguvõsa enda andmed.</p><p><b>Allikate lingid</b><br>Rahvusarhiivi lingid avanevad Saagas ja rahvaluule lingid Kivikes. Mõlemas on vaja tasuta kontot. Elavatest inimestest on lehel ainult nimi.</p></div></footer>
+<script src="leaflet.js"></script><script src="atlas-data.js?v=2"></script><script src="atlas-territory-data.js?v=1"></script><script src="atlas-territory.js?v=2"></script>
 </body></html>
