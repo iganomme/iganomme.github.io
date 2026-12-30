@@ -13,7 +13,7 @@
   const slider=$('atlas-year'), place=$('atlas-place'), cad=$('atlas-cad'), opacity=$('atlas-opacity');
   const filterButtons=[...document.querySelectorAll('[data-mode]')];
   let mode='all', map=null, base=null, cadastral=null, markers=null, selected=null, visible=[];
-  let baseFailed=false, cadFailed=false;
+  let baseFailed=false, cadFailed=false, cadLoading=false;
   const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   slider.max=years.length-1;slider.value=years.indexOf(1936);
   $('atlas-start').textContent=years[0];$('atlas-end').textContent=years[years.length-1];
@@ -45,7 +45,8 @@
     if(!map)msg.push('Kaardi kuvamine ei õnnestunud. Allikakirjed on siiski loetavad.');
     else if(baseFailed)msg.push('Taustakaart ei laaditud täielikult; kohamärgid jäävad alles.');
     if(available&&cad.checked&&map&&!on)msg.push('Krundipiiride nägemiseks suurenda kaarti või vali allikakirje.');
-    if(on&&cadFailed)msg.push('Katastrikaardi pilti ei õnnestunud täielikult laadida. Ava arhiivikaart allikaviitest.');
+    if(on&&cadLoading)msg.push('Laen 1930–1944 katastrikaarti…');
+    else if(on&&cadFailed)msg.push('Katastrikaardi pilti ei õnnestunud täielikult laadida. Ava arhiivikaart allikaviitest.');
     $('atlas-status').hidden=!msg.length;
     $('atlas-status').textContent=msg.join(' ');
   }
@@ -55,8 +56,8 @@
     if(map&&cadastral){
       // Ametlik WMS on ajalooliste kruntide alus; kaarti ei joonistata punktidest.
       const show=available&&cad.checked&&map.getZoom()>=9;
-      if(show&&!map.hasLayer(cadastral)){cadFailed=false;cadastral.addTo(map);}
-      else if(!show&&map.hasLayer(cadastral)){map.removeLayer(cadastral);cadFailed=false;}
+      if(show&&!map.hasLayer(cadastral)){cadFailed=false;cadLoading=true;cadastral.addTo(map);}
+      else if(!show&&map.hasLayer(cadastral)){map.removeLayer(cadastral);cadFailed=false;cadLoading=false;}
       $('atlas-map-note').textContent=show?'Katastrikaart 1930–1944 · Maa- ja Ruumiamet. Nähtavad piirid pärinevad selle perioodi kaardikihist, mitte valitud aasta täpsest rekonstruktsioonist.':'Tänapäevane taustkaart · Maa- ja Ruumiamet. Kohamärgid on piirkondlikud orientiirid.';
     }else $('atlas-map-note').textContent='Kaardivaade ei ole kättesaadav. Vaata allikakirjeid ja kaardiviiteid.';
     setStatus();
@@ -96,9 +97,10 @@
     if(r.holdings)rows.push(['Talude arv',r.holdings]);
     const pos=r.site?sites[r.site].name:'Täpsem asukoht teadmata';
     rows.push(['Kaardimärgi asukoht',pos]);
+    const peopleHtml=Array.isArray(r.people)&&r.people.length?'<div class="atlas-people" aria-label="Seotud isikulehed">'+r.people.map(p=>'<a href="inimene.html?id='+safe(p.id)+'">'+safe(p.name)+' →</a>').join('')+'</div>':'';
     card.innerHTML='<h3>'+safe(r.title)+'</h3><p class="atlas-meta"><span class="atlas-confidence">'+safe(r.confidence)+'</span>'+(r.basis?' · '+safe(r.basis):'')+'</p>'+
       (r.population?'<p class="atlas-metric">'+safe(r.population)+'</p><p class="atlas-meta">'+safe(r.populationNote)+'</p>':'')+
-      '<dl>'+rows.map(([k,v])=>'<dt>'+safe(k)+'</dt><dd>'+safe(v)+'</dd>').join('')+'</dl><p>'+safe(r.text)+'</p>'+
+      '<dl>'+rows.map(([k,v])=>'<dt>'+safe(k)+'</dt><dd>'+safe(v)+'</dd>').join('')+'</dl>'+peopleHtml+'<p>'+safe(r.text)+'</p>'+
       '<p class="atlas-details-source"><a target="_blank" rel="noopener" href="'+safe(source[1])+'">'+safe(source[0])+'</a></p>'+
       '<p class="atlas-meta">'+(r.site?'Punkt on senise ajakaardi piirkondlik orientiir; see ei näita omandipiiri.':'Asukoha täpsustamiseni puudub kaardimärk.')+'</p>'+
       (r.site&&map?'<button id="atlas-focus" type="button">Suurenda piirkonda</button>':'');
@@ -159,9 +161,10 @@
     base=new Tms('kaart',{maxZoom:12,maxNativeZoom:12,attribution:'Maa- ja Ruumiamet',keepBuffer:1}).addTo(map);
     base.on('loading',()=>{baseFailed=false;setStatus();});
     base.on('tileerror',()=>{baseFailed=true;setStatus();});
-    cadastral=L.tileLayer.wms('https://kaart.maaamet.ee/wms/ajalooline',{pane:'atlasHistorical',layers:'kk1940',format:'image/jpeg',version:'1.1.1',tileSize:1024,minZoom:9,maxZoom:12,opacity:.85,attribution:'Maa- ja Ruumiamet · 1930–1944'});
-    cadastral.on('loading',()=>{cadFailed=false;setStatus();});
-    cadastral.on('tileerror',()=>{cadFailed=true;setStatus();});
+    cadastral=L.tileLayer.wms('https://kaart.maaamet.ee/wms/ajalooline',{pane:'atlasHistorical',layers:'kk1940',format:'image/jpeg',version:'1.1.1',tileSize:512,keepBuffer:0,minZoom:9,maxZoom:12,opacity:.85,attribution:'Maa- ja Ruumiamet · 1930–1944'});
+    cadastral.on('loading',()=>{cadLoading=true;cadFailed=false;setStatus();});
+    cadastral.on('load',()=>{cadLoading=false;setStatus();});
+    cadastral.on('tileerror',()=>{cadFailed=true;cadLoading=false;setStatus();});
     markers=L.layerGroup().addTo(map);map.on('zoomend',updateMapLayer);
     $('atlas-reset').addEventListener('click',()=>{map.setView([6530000,512000],7);updateMapLayer();});
     opacity.addEventListener('input',()=>cadastral.setOpacity(Number(opacity.value)/100));

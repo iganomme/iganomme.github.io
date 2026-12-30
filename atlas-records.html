@@ -8,6 +8,8 @@
   <link rel="canonical" href="https://iganomme.github.io/atlas-records.html">
   <title>Maa ja rahvas · allikakirjed – Iganõmme</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
   <link rel="stylesheet" href="style.css?v=49">
   <link rel="stylesheet" href="leaflet.css">
   <style>
@@ -77,6 +79,9 @@
     .atlas-pin.claim{border:2px dashed #fff}
     .atlas-pin.chosen{outline:2px solid #512b20;outline-offset:2px}
     .atlas-map-pin{background:none;border:0}
+    .atlas-people{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+    .atlas-people a{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--tint);color:var(--blue);font-size:.82rem;font-weight:600;text-decoration:none}
+    .atlas-people a:hover{border-color:var(--blue)}
     @media(max-width:850px){.atlas-grid{grid-template-columns:1fr}#atlas-map{height:430px}.atlas-toolbar .timeline{flex-basis:100%}.atlas-side{display:grid;grid-template-columns:minmax(0,1fr);}.atlas-list{max-height:235px}}
     @media(max-width:450px){.atlas-shell{padding-block:14px 28px}.atlas-toolbar{padding:12px}.atlas-toolbar-top{gap:9px}#atlas-map{height:360px}.atlas-page .top nav a{font-size:.87rem}.atlas-map-actions{gap:10px}.atlas-filters button{font-size:.83rem;padding:7px 8px}.atlas-toolbar select{max-width:210px}.atlas-card dl{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
   </style>
@@ -140,5 +145,6 @@
   <noscript><p>Ajakaardi kasutamiseks luba JavaScript. <a href="kohad.html#vanad-kaardid">Algallikad on loetavad ka ilma JavaScriptita.</a></p></noscript>
 </div></section>
 </main>
-<script src="leaflet.js"></script><script src="atlas-data.js?v=1"></script><script src="atlas.js?v=1"></script>
+<footer class="band"><div class="in"><p><b>Kui kindel see on?</b><br>Tõestatud: loetud näidatud leheküljelt. Tõenäoline: sobib kõigega, aga otsest tõendit pole. Jälg ja oletus: vajab kontrollimist. Perekonnalt: suguvõsa enda andmed.</p><p><b>Allikate lingid</b><br>Rahvusarhiivi lingid avanevad Saagas ja rahvaluule lingid Kivikes. Mõlemas on vaja tasuta kontot. Elavatest inimestest on lehel ainult nimi.</p></div></footer>
+<script src="leaflet.js"></script><script src="atlas-data.js?v=2"></script><script src="atlas.js?v=2"></script>
 </body></html>
