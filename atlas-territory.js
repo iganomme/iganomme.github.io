@@ -333,7 +333,7 @@ function updateControls(){
 
  let noteTxt=year===1917?'Värv näitab viimast kinnisturegistri või allikateate osapoolt (ei tõenda katkematut omandit). Klõpsa mõisal, et avada kogu tehingukronoloogia.'
  :year===1919?'Sinine tähistab kaheksat mõisat, mille kohta on dokumenteeritud 1919. a riigistamine (1917 võrdluspiiridel).'
- :isFarmYear()?'1930–1944 katastrikaardi kohalt jälgitud 10 ligikaudset talukrunti. Klõpsa krundil või võrdle aerofotoga menüüst „Kihid“.'
+ :isFarmYear()?'1930–1944 katastrikaardi kohalt jälgitud 16 ligikaudset talukrunti. Klõpsa krundil või võrdle aerofotoga menüüst „Kihid“.'
  :D.snapshots[year]?'Ametlik haldusjaotus ('+year+'). Vallad ja külanõukogud ei ole omandipiirid; katkendjoon on 1917. a võrdluspiir.'
  :'Varasemad omandipiirid ei ole digiteeritud. 1917. a katkendjoon on üksnes võrdluseks; vali mõis või allikamärk.';
  if(mode==='population')noteTxt='Rahvastikuteated on eraldi mõõdikud (surmade arv, peremeeste arv, majapidamise isikud) ega ole omavahel summeeritavad.';
@@ -449,7 +449,7 @@ function updateOverviewList(){
  }
 
  if(isFarmYear()&&parcels.checked){
-  title.textContent='Jälgitud talukrundid (10)';
+  title.textContent='Jälgitud talukrundid ('+D.parcels.length+')';
   for(const f of D.parcels){
    const row={f,mode:'parcel'}, p=f.properties, b=document.createElement('button');
    b.type='button';b.className='at-list-item';b.dataset.id=p.id;
@@ -787,6 +787,7 @@ function fitObservationBounds(){
  else goRegion();
 }
 function zoomToFarms(){if(map)map.fitBounds([[6530470,509000],[6533200,511800]],fitOpts(10,76,148));}
+function zoomToTolliFarms(){if(map)map.fitBounds([[6521800,517000],[6524600,518700]],fitOpts(10,76,148));}
 function zoomToTolli(){if(map)map.fitBounds([[6518200,513200],[6524200,519600]],fitOpts(9,76,148));}
 function goRegion(){if(map)map.fitBounds([[6515200,500200],[6538800,522800]],fitOpts(7,70,136));}
 
@@ -900,7 +901,7 @@ function buildFullIndex(){
  const cols=document.createElement('div');cols.className='at-idx-cols';
  cols.append(
   mkGroup('Kinnisturegistriga mõisad (9)',Object.keys(histories).sort((a,b)=>a.localeCompare(b,'et')).map(nm=>[nm,()=>openManor(nm)])),
-  mkGroup('1930–1944 talukrundid (10)',D.parcels.map(f=>[parcelName(f),()=>{mode='farm';parcels.checked=true;changeYear(1936,false);selectRow({f,mode:'parcel'},true);}])),
+  mkGroup('1930–1944 talukrundid ('+D.parcels.length+')',D.parcels.map(f=>[parcelName(f),()=>{mode='farm';parcels.checked=true;changeYear(1936,false);selectRow({f,mode:'parcel'},true);}])),
   mkGroup('Kõik mõisamaad (41)',manorFeatures.slice().sort((a,b)=>a.properties.name.localeCompare(b.properties.name,'et')).map(f=>[f.properties.name,()=>openManor(f.properties.name)]))
  );
  root.replaceChildren(cols);
@@ -1002,6 +1003,7 @@ sheetClose.onclick=()=>setSheetOpen(false);
 sheetBack.onclick=()=>{selected=null;renderDetail(null);refreshSelection();renderObsMarkers();};
 $('t-reset').onclick=()=>{highlightGroup=null;restylingAll();updateControls();updateLegend();goRegion();};
 if($('t-tolli'))$('t-tolli').onclick=()=>{zoomToTolli();};
+if($('t-tolli-farms'))$('t-tolli-farms').onclick=()=>{mode='farm';parcels.checked=true;changeYear(1936,false);zoomToTolliFarms();};
 $('t-farms').onclick=()=>{parcels.checked=true;draw();zoomToFarms();};
 if(fsBtn)fsBtn.onclick=()=>{
  if(!document.fullscreenElement)stage?.requestFullscreen?.();
@@ -1011,7 +1013,7 @@ if(typeof document.addEventListener==='function')document.addEventListener('full
 
 if(!map){
  $('territory-map').textContent='Kaardi kuvamine ei õnnestunud. Kasuta nimekirja allpool.';
- $('t-reset').disabled=true;$('t-farms').disabled=true;basemapEl.disabled=true;
+ $('t-reset').disabled=true;$('t-farms').disabled=true;if($('t-tolli-farms'))$('t-tolli-farms').disabled=true;basemapEl.disabled=true;
 }
 
 buildFullIndex();
