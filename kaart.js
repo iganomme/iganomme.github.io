@@ -13,7 +13,7 @@ const S=[
 {y:1913,l:'1913',t:'Voldemar sünnib',m:'Sooniste',at:'soon',past:['vainu','leevre'],b:[[6529000,503500],[6543000,519000]],x:'[[p6|Voldemar]] sünnib 7. oktoobril 1913 Soonistes.'},
 {y:1919,l:'1919',t:'Mõisad võetakse riigile',st:1,past:['vainu','leevre','soon'],b:ALL,x:'Maaseadus võtab mõisad omanikelt ära. Värvitud on need mõisad, mille kohta on tehing registrist leitud. Maa jagatakse taludeks.'},
 {y:1936,l:'1936',t:'Iganõmme talu',farms:'laukna',at:'iga',hot:'iganomme',b:[[6530350,508700],[6533650,512100]],x:'Leevre mõisa maast saab Iganõmme talu ja talult saab pere 1936. aastal uue nime. All Lauknas on veel alles Vainu talu. Mihkel Ristheini vanematel oli tõenäoliselt Meuse talu.'},
-{y:1937,l:'1930. aastad',t:'Vana kodukoht Übinas',farms:'tolli',hot2:['putko','peedu'],b:[[6521650,517250],[6523150,518850]],x:'Vanad talunimed on 1930. aastate kaardil alles: Pukso, Peedu, Madise, Uustalu ja Allika. Kas maa on sama mis Pükso Jaagu ajal, ei ole teada.'},
+{y:1937,l:'1930. aastad',t:'Vana kodukoht Übinas',farms:'tolli',hot2:['putko','peedu'],b:[[6521650,517250],[6523150,518850]],x:'Vanad talunimed on 1930. aastate kaardil alles: Pukso, Peedu, Madise, Uustalu ja Allika. Puksu ja Peedu on jõe ääres ka tänasel kaardil. Kas maa on sama mis Pükso Jaagu ajal, ei ole teada.'},
 {y:1960,l:'1960',t:'Metsavaht Soosalus',at:'soos',past:['vainu','leevre','soon','iga','nomme'],b:[[6529000,501500],[6545000,521500]],x:'1938. aasta lõpus elab [[p6|Voldemar]] Nõmme talus. 1960. aastal on ta Soosalu metsavaht. Koht on kaardil umbkaudne.'}
 ];
 const TOLLI=new Set(['allika','putko','uustalu','madise','peedu','ketu']),FN={putko:'Pukso',peedu:'Peedu',meuse:'Meuse',a5:'A5'};
@@ -51,7 +51,7 @@ const show=(i,fly=true)=>{n=Math.max(0,Math.min(S.length-1,i));const s=S[n];
  line.forEach((c,j)=>{if(!j)return;const q=(s.past||[])[j-1]==='matto';L.polyline([line[j-1],c],{pane:'line',interactive:false,color:'#c3172b',weight:2.2,opacity:q?.55:.75,dashArray:q?'2 7':null,lineCap:'round'}).addTo(pins)});
  P.forEach(c=>L.marker([c[0],c[1]],{pane:'pin',title:c[2],icon:L.divIcon({className:'k-dot',iconSize:[18,18],html:'<i></i>'})}).bindPopup(`<div class="k-pop"><h3>${h(c[2])}</h3><p>Pere varasem kodu.</p></div>`).addTo(pins));
  if(cur)L.marker([cur[0],cur[1]],{pane:'pin',zIndexOffset:900,interactive:false,keyboard:false,icon:L.divIcon({className:'k-pin'+(s.q?' q':''),iconSize:[38,38],html:`<i>${HOUSE}</i><b>${h(cur[2])}</b>`})}).addTo(pins);
- const b=s.b==='Tolli'?me.getBounds().pad(.12):L.latLngBounds(s.b),o={padding:[8,8]};lab.clearLayers();fly&&!low?map.flyToBounds(b,{...o,duration:.9}):(map.fitBounds(b,{...o,animate:false}),labels());
+ const b=s.b==='Tolli'?me.getBounds().pad(.12):L.latLngBounds(s.b),o={padding:[8,8]};lab.clearLayers();fly&&!low?map.flyToBounds(b,{...o,duration:.9}):(map.fitBounds(b,{...o,animate:false}),me?.bringToFront(),labels());
  try{history.replaceState(null,'','#'+(n+1))}catch{}};
 try{const CRS=L.extend({},L.CRS.Simple,{projection:L.Projection.LonLat,transformation:new L.Transformation(1,-40500,-1,5993000),scale:z=>Math.pow(2,z)/4000,zoom:s=>Math.log(s*4000)/Math.LN2,infinite:true});
  map=L.map('k-map',{crs:CRS,minZoom:5,maxZoom:11,zoomSnap:0,zoomDelta:.7,zoomControl:false,scrollWheelZoom:false,attributionControl:true,maxBounds:[[6500000,484000],[6556000,540000]]});map.attributionControl.setPrefix('');map.attributionControl.addAttribution('Piirid: Rahvusarhiiv ja Maa- ja Ruumiamet');L.control.zoom({position:'topright',zoomInTitle:'Suurenda',zoomOutTitle:'Vähenda'}).addTo(map);
