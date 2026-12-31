@@ -9,7 +9,7 @@ class El {
  scrollIntoView(){}
  classList={add(){},remove(){}};
 }
-const html=fs.readFileSync(__dirname+'/atlas.html','utf8');
+const html=fs.readFileSync(__dirname+'/atlas-uurija.html','utf8');
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 assert.equal(ids.length,new Set(ids).size,'Duplicate HTML IDs found');
 const els=Object.fromEntries(ids.map(id=>[id,new El(id)]));
