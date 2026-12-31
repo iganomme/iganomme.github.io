@@ -96,10 +96,23 @@ assert.equal(els['t-year'].textContent,1919);
 assert.match(els['t-overview-stats'].innerHTML,/>8</);
 assert.equal(els['territory-list'].children.length,8);
 
-// 1936 farm mode: 10 parcels, Iganõmme A10 links to Liisa Monop (s61)
+// 1936 farm mode: 16 parcels (10 Laukna/Iganõmme + 6 Tolli/Übina/Ketu), Iganõmme A10 links to Liisa Monop (s61)
 storyBtns.find(b=>b.dataset.story==='farms').onclick();
 assert.equal(els['t-year'].textContent,1936);
 assert.equal(els['t-parcels'].checked,true);
+assert.equal(ctx.window.LAND_TERRITORY.parcels.length,16,'Expected 16 farm parcels');
+for(const pid of ['allika','putko','uustalu','madise','peedu','ketu']){
+ const f=ctx.window.LAND_TERRITORY.parcels.find(x=>x.properties.id===pid);
+ assert.ok(f,'Missing parcel '+pid);
+ const ring=f.geometry.coordinates[0];
+ assert.ok(ring.length>=4,'Ring too short for '+pid);
+ assert.deepEqual(ring[0],ring[ring.length-1],'Ring not closed for '+pid);
+}
+assert.ok(els['t-tolli-farms'],'Missing t-tolli-farms button');
+els['t-tolli-farms'].onclick();
+assert.equal(els['t-year'].textContent,1936);
+assert.equal(els['t-parcels'].checked,true);
+storyBtns.find(b=>b.dataset.story==='farms').onclick();
 assert.match(detailWrap.innerHTML,/Monopite perekond/);
 assert.match(detailWrap.innerHTML,/inimene\.html\?id=s61/);
 
@@ -137,4 +150,4 @@ for(let i=0;i<=Number(els['t-slider'].max);i++){
  assert.ok(els['t-year'].textContent);
 }
 
-console.log('PASS: 41 manors, 9 Kinnistute registries (101 events), 8 reform estates, 10 farm parcels (s61), population mode (1712), search dropdown, story cards, full index, zoom reset, owner color toggle, all slider stops.');
+console.log('PASS: 41 manors, 9 Kinnistute registries (101 events), 8 reform estates, 16 farm parcels (s61 + Tolli/Übina/Ketu), population mode (1712), search dropdown, story cards, full index, zoom reset, owner color toggle, all slider stops.');

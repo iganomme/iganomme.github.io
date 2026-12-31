@@ -46,6 +46,7 @@
           <button type="button" class="at-chip" id="t-pere" aria-pressed="true">Pere teekond</button>
           <button type="button" class="at-chip" id="t-reset">Kogu ala</button>
           <button type="button" class="at-chip" id="t-tolli">Tolli ja Übina</button>
+          <button type="button" class="at-chip" id="t-tolli-farms">Tolli talud</button>
           <button type="button" class="at-chip" id="t-farms">Iganõmme ja Laukna</button>
         </div>
       </div>
@@ -70,7 +71,7 @@
               <p class="at-pop-h">Ülekatted</p>
               <label class="at-chk"><input id="t-pere-k" type="checkbox" checked><span>Pere teekond</span></label>
               <label class="at-chk"><input id="t-reference" type="checkbox" checked><span>1917 võrdluspiir (katkendjoon)</span></label>
-              <label class="at-chk"><input id="t-parcels" type="checkbox"><span>1930–1944 talukrundid (10 ala)</span></label>
+              <label class="at-chk"><input id="t-parcels" type="checkbox"><span>1930–1944 talukrundid (16 ala)</span></label>
               <label class="at-chk"><input id="t-markers" type="checkbox" checked><span>Allikamärgid kaardil</span></label>
               <label class="at-chk"><input id="t-labels" type="checkbox" checked><span>Kohanimed ja omanikud</span></label>
             </div>
@@ -161,8 +162,8 @@
       </button>
       <button type="button" class="at-story-card" data-story="farms">
         <span class="at-story-eyebrow">1930–1944 · Katastrikaart</span>
-        <h3>Iganõmme A10 ja Laukna talud</h3>
-        <p>Ajaloolise katastrikaardi kohal on jälgitud 10 talukrundi piirid, sealhulgas Monopite Iganõmme A10 ja Grenzsteinide Meose / Meuse 33.</p>
+        <h3>Iganõmme A10, Laukna ja Tolli talud</h3>
+        <p>Ajaloolise katastrikaardi kohal on jälgitud 16 talukrundi piirid, sealhulgas Monopite Iganõmme A10, Grenzsteinide Meose / Meuse 33 ning Tolli ja Übina talurivi (Allika 6, Putko / Pukso 5, Uustalu 4, Madise 3, Peedu 1, Ketu / Kettu A19).</p>
         <span class="at-story-cta">Ava kaardil →</span>
       </button>
     </div>
@@ -170,7 +171,7 @@
 
   <section class="at-foot" aria-label="Nimekiri ja allikad">
     <details class="at-acc">
-      <summary>Kõik 41 mõisamaad, 10 talukrunti ja kinnisturegistrid nimekirjana</summary>
+      <summary>Kõik 41 mõisamaad, 16 talukrunti ja kinnisturegistrid nimekirjana</summary>
       <div class="at-acc-body" id="t-full-index"></div>
     </details>
     <details class="at-acc">
@@ -180,7 +181,7 @@
           <li><strong>Mõisamaade piirid (kuni 1917):</strong> Rahvusarhiivi ajalooline haldusjaotus (Maa- ja Ruumiameti WFS <code>moisamaad</code>, 41 ala). Värv omaniku järgi tähistab <em>viimast teadaolevat teadet</em>, mitte tõendatud katkematut omandit. Varasematel aastatel on 1917 piirid üksnes võrdluskontuurid (katkendjoon).</li>
           <li><strong>Kinnistute register (101 sündmust, 9 kinnistut):</strong> Leevre 147, Maidla 289, Tolli 210, Koluvere 155, Suur-Kullamaa 35, Väike-Kullamaa 36, Kullamaa kirikumõis 336, Loodna 204 ja Luiste–Loodna–Kääsla 359. Kokkuvõtted on kindlusastmega <strong>Tõenäoline</strong>; algaktid vajavad eraldi kontrolli Saagas.</li>
           <li><strong>Rahvastikuandmed:</strong> eri allikate surmade arv, peremeeste arv ja majapidamistes loetletud isikud on eraldi mõõdikud ega ole omavahel summeeritavad.</li>
-          <li><strong>Talukrundid (1930–1944):</strong> Maa- ja Ruumiameti WMS <code>kk1940</code> kohalt käsitsi vektoriseeritud 10 ligikaudset kontuuri. Täpsed ostuaktid (Iganõmme nr 10, Meose / Meuse nr 33) [vajab kontrolli Saagas].</li>
+          <li><strong>Talukrundid (1930–1944):</strong> Maa- ja Ruumiameti WMS <code>kk1940</code> kohalt käsitsi vektoriseeritud 16 ligikaudset kontuuri (10 Laukna/Iganõmme, 6 Tolli/Übina/Ketu; Nõmme-Huugi Nõmme ei ole loetud lehtedel nähtav). Täpsed ostuaktid ja omandiõigus [vajab kontrolli Saagas].</li>
           <li><strong>Privaatsus:</strong> avaldatakse ainult ajaloolised registritehingud ja kinnitatult lahkunud isikud. Elavate inimeste ja tänapäeva eraomanike andmeid ei näidata.</li>
           <li>Vaata ka: <a href="atlas-records.html">kõik allikakirjed tabel- ja punktvaates</a> · <a href="kohad.html#vanad-kaardid">arhiivikaardid ja pärimus</a> · <a href="https://www.ra.ee/kinnistud/" target="_blank" rel="noopener">Rahvusarhiivi Kinnistute register</a>.</li>
         </ul>
@@ -191,8 +192,8 @@
 <footer class="band"><div class="in"><p><b>Kui kindel see on?</b><br>Tõestatud: loetud näidatud leheküljelt. Tõenäoline: sobib kõigega, aga otsest tõendit pole. Jälg ja oletus: vajab kontrollimist. Perekonnalt: suguvõsa enda andmed.</p><p><b>Allikate lingid</b><br>Rahvusarhiivi lingid avanevad Saagas ja rahvaluule lingid Kivikes. Mõlemas on vaja tasuta kontot. Elavatest inimestest on lehel ainult nimi.</p></div></footer>
 <script src="leaflet.js"></script>
 <script src="atlas-data.js?v=2"></script>
-<script src="atlas-territory-data.js?v=1"></script>
+<script src="atlas-territory-data.js?v=2"></script>
 <script src="atlas-ownership.js?v=1"></script>
 <script src="atlas-pere.js?v=1"></script>
-<script src="atlas-territory.js?v=4"></script>
+<script src="atlas-territory.js?v=5"></script>
 </body></html>
