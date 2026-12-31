@@ -63,7 +63,7 @@ if(page==='allikad'){
 if($('folk')){
  const FG=[['rahvapärimus','Rahvapärimus'],['perelugu','Perelugu'],['nimelugu','Nimelugu'],['paikkonna ajalugu','Paikkonna ajalugu'],['muu','Muud lood']];
  // Living or unverified-status IDs must never appear in any public filter dropdown.
- const HIDE=new Set(['p7','p8','w7','s71','s72','s81','s65','rtkal','tyto','tyel','rtpa','g4','g7','g8','g9','koitx','koity','matxa','matxb','matxc','matxd']);
+ const HIDE=new Set(['p7','p8','w7','s71','s72','s81','rtkal','tyto','tyel','rtpa','g4','g7','g8','g9','koitx','koity','matxa','matxb','matxc','matxd']);
  const stories=I.filter(x=>x.kind==='Lugu'&&!x.read),memories=I.filter(x=>x.kind==='Mälestus või päevik'),pool=[...stories,...memories];
  const fg=$('fg'),fp=$('fp'),ft=$('ft'),fr=$('fr'),fc=$('fcnt'),ff=$('folk-fil');
  const grpLabel=Object.fromEntries(FG);
