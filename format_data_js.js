@@ -84,6 +84,29 @@ function checkRequiredRuntimeExports(source) {
   }
 }
 
+function warnSingleAsteriskItalics(obj) {
+  const hits = [];
+  const re = /(?<!\*)\*(?!\*|\s)[^*\n]+?(?<!\*|\s)\*(?!\*)/g;
+  function walk(path, val) {
+    if (typeof val === "string") {
+      // Ignore markdown URLs when scanning prose for single-asterisk italics
+      const prose = val.replace(/https?:\/\/[^\s)]+/g, "");
+      const m = prose.match(re);
+      if (m) hits.push(`${path}: ${m.slice(0, 2).join(", ")}`);
+    } else if (Array.isArray(val)) {
+      val.forEach((el, i) => walk(`${path}[${el?.id || i}]`, el));
+    } else if (val && typeof val === "object") {
+      for (const [k, v] of Object.entries(val)) walk(`${path}.${k}`, v);
+    }
+  }
+  walk("DATA", obj);
+  if (hits.length) {
+    console.warn(`WARN: ${hits.length} field(s) contain single-asterisk italics (rich() only renders **bold**):`);
+    hits.slice(0, 15).forEach(h => console.warn(`  - ${h}`));
+    if (hits.length > 15) console.warn(`  ... and ${hits.length - 15} more`);
+  }
+}
+
 const args = process.argv.slice(2);
 const inputPath = args[0];
 if (!inputPath) {
@@ -100,6 +123,7 @@ if (args.includes("--check")) {
     console.error(`NOT formatted: ${inputPath} (${raw.split("\n").length} lines vs expected ${lineCount} lines)`);
     process.exit(1);
   }
+  warnSingleAsteriskItalics(originalData);
   console.log(`OK: ${inputPath} is formatted (${lineCount} lines), runtime exports present, and parses identically.`);
 } else if (args.includes("--write")) {
   fs.writeFileSync(inputPath, formatted, "utf8");
