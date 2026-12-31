@@ -35,7 +35,7 @@ const page=document.body.dataset.page;
 if(page==='avaleht'){
  $('uus').innerHTML=D.site.news.intro.split('\n\n').slice(0,6).map(x=>{const m=/^\*\*(.+?)\*\*\s*(.*)$/s.exec(x);if(!m)return `<article><p>${rich(x)}</p></article>`;return `<article><h3>${h(m[1].replace(/\.$/,''))}</h3><p>${rich(m[2])}</p></article>`}).join('')}
 if(page==='inimesed'){
- const all=Object.keys(P).sort((a,b)=>P[a].name.localeCompare(P[b].name,'et')),n=I.reduce((o,x)=>(o[x.person]=(o[x.person]||0)+1,o),{});
+ const all=Object.keys(P).filter(i=>!/nimi varjatud/i.test(P[i].name)).sort((a,b)=>P[a].name.localeCompare(P[b].name,'et')),n=I.reduce((o,x)=>(o[x.person]=(o[x.person]||0)+1,o),{});
  const go=()=>{const q=$('q').value.trim().toLowerCase(),s=$('s').value,a=all.filter(i=>(P[i].name+' '+(P[i].aka||'')+' '+(P[i].place||'')).toLowerCase().includes(q));if(s==='aeg')a.sort((x,y)=>yr(P[x])-yr(P[y]));if(s==='allikad')a.sort((x,y)=>(n[y]||0)-(n[x]||0));
  $('cnt').textContent=a.length+' inimest';$('list').innerHTML=a.map(i=>`<li><a href="${who(i)}"><b>${h(P[i].name)}</b><span>${h([P[i].years,n[i]?n[i]+(n[i]>1?' allikat':' allikas'):''].filter(Boolean).join(' · '))||'&nbsp;'}</span></a></li>`).join('')};
  $('q').oninput=$('s').onchange=go;go()}
