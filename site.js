@@ -2,7 +2,7 @@
 {
 const D=window.DATA,$=i=>document.getElementById(i),h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ok=u=>/^https?:\/\//.test(u||''),who=i=>'inimene.html?id='+encodeURIComponent(i),P=D.people,I=Object.entries(D.items).map(([id,x])=>({id,...x}));
-const rich=s=>h(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[\[(\w+)\|([^\]]+)\]\]/g,(_,i,t)=>P[i]?`<a href="${who(i)}">${t}</a>`:t);
+const rich=s=>h(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(<[^>]+>)|(?<!\*)\*(?!\*|\s)([^*\n<>]+?)(?<!\*|\s)\*(?!\*)/g,(_,t,i)=>t||`<i>${i}</i>`).replace(/\[\[(\w+)\|([^\]]+)\]\]/g,(_,i,t)=>P[i]?`<a href="${who(i)}">${t}</a>`:t);
 const confIdx=c=>{const i=['Tõestatud','Tõenäoline','Jälg','Oletus','Perekonnalt'].indexOf(c);return i>=0?i:c==='Jälg ja oletus'?2:-1};
 const tag=c=>{if(!c)return'';const i=confIdx(c);return `<span class="tag${i>=0?' c'+i:''}">${h(c)}</span>`};
 const im=(s,alt,w=900)=>`<img loading="lazy" decoding="async" src="${PIC(s,w)}" alt="${h(alt)}">`;
