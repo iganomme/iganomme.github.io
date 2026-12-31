@@ -60,5 +60,54 @@ if(page==='allikad'){
  $('list').innerHTML=Object.keys(G).sort((a,b)=>G[b].length-G[a].length||a.localeCompare(b)).map(k=>{const a=G[k].filter(r=>(!o||r.i)&&(k+' '+(r.frames||[]).join(' ')+' '+r.t+' '+(r.s||'')+' '+(r.d||'')+' '+(P[r.w]?.name||'')).toLowerCase().includes(q));if(!a.length)return'';n+=a.length;const nm=D.books[k];
  return `<details${q?' open':''}><summary>${h(nm?nm:k)} <small>${nm?h(k)+' · ':''}${a.length}</small></summary>${a.map(r=>`<div class="sr${r.i?'':' plain'}">${r.i?`<div><a href="${PIC(r.i,2400)}" target="_blank" rel="noopener">${im(r.i,'Skaneering: '+r.t,400)}</a></div>`:''}<div><b>${h(r.t)}</b>${r.d?` · ${h(r.d)}`:''}${P[r.w]?`<p>Isik: <a href="${who(r.w)}">${h(P[r.w].name)}</a></p>`:''}<p>${citation(r.s,r.u,r.frames)}</p></div></div>`).join('')}</details>`}).join('');$('cnt').textContent=n+(n===1?' viide':' viidet')};
  $('q').oninput=$('o').onchange=draw;draw()}
-if($('folk')){const FG=[['pärimus','Kohapärimus ja muistendid'],['inimesed','Inimesed ja perelood'],['kohad','Kohad, nimed ja ajalugu'],['muu','Muud lood']],all=I.filter(x=>x.kind==='Lugu'&&!x.read);$('folk').innerHTML=FG.map(([k,t])=>{const a=all.filter(x=>(x.storyGroup||'muu')===k).sort((x,y)=>x.title.localeCompare(y.title,'et'));return a.length?`<div class="folk-g"><h3>${t} <small>${a.length}</small></h3>${a.map(x=>`<details class="card"><summary>${h(x.title)}</summary><p>${rich(x.text)}</p>${P[x.person]?`<p class="src">Isik: <a href="${who(x.person)}">${h(P[x.person].name)}</a></p>`:''}${src(x)}</details>`).join('')}</div>`:''}).join('');}
+if($('folk')){
+ const FG=[['rahvapärimus','Rahvapärimus'],['perelugu','Perelugu'],['nimelugu','Nimelugu'],['paikkonna ajalugu','Paikkonna ajalugu'],['muu','Muud lood']];
+ // Living or unverified-status IDs must never appear in any public filter dropdown.
+ const HIDE=new Set(['p7','p8','w7','s71','s72','s81','s65','rtkal','tyto','tyel','rtpa','g4','g7','g8','g9','koitx','koity','matxa','matxb','matxc','matxd']);
+ const stories=I.filter(x=>x.kind==='Lugu'&&!x.read),memories=I.filter(x=>x.kind==='Mälestus või päevik'),pool=[...stories,...memories];
+ const fg=$('fg'),fp=$('fp'),ft=$('ft'),fr=$('fr'),fc=$('fcnt'),ff=$('folk-fil');
+ const grpLabel=Object.fromEntries(FG);
+ if(ff&&fg&&fp&&ft){
+  for(const [k,t] of FG){if(stories.some(x=>(x.storyGroup||'muu')===k)){const o=document.createElement('option');o.value=k;o.textContent=t;fg.appendChild(o)}}
+  const pIds=[...new Set(pool.map(x=>x.person).filter(i=>i&&P[i]&&!HIDE.has(i)))].sort((a,b)=>P[a].name.localeCompare(P[b].name,'et'));
+  for(const i of pIds){const o=document.createElement('option');o.value=i;o.textContent=P[i].name;fp.appendChild(o)}
+  const tNames=[...new Set(pool.map(x=>x.teller).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'et'));
+  for(const name of tNames){const o=document.createElement('option');o.value=name;o.textContent=name;ft.appendChild(o)}
+  ff.hidden=false;
+ }
+ const card=x=>{
+  const meta=[P[x.person]&&!HIDE.has(x.person)?`Isik: <a href="${who(x.person)}">${h(P[x.person].name)}</a>`:'',x.teller?`Jutustaja: ${h(x.teller)}`:'',x.date?h(x.date):''].filter(Boolean).join(' · ');
+  const kTag=x.kind==='Mälestus või päevik'?` <span class="folk-kind">Mälestus või päevik</span>`:'';
+  return `<details class="card"><summary>${h(x.title)}${kTag}${tag(x.conf)}</summary><p>${rich(x.text)}</p>${meta?`<p class="src folk-meta">${meta}</p>`:''}${src(x)}</details>`;
+ };
+ const draw=()=>{
+  const gVal=fg?fg.value:'',pVal=fp?fp.value:'',tVal=ft?ft.value:'';
+  const hasFilter=Boolean(gVal||pVal||tVal);
+  if(fr)fr.hidden=!hasFilter;
+  const match=x=>(!pVal||x.person===pVal)&&(!tVal||x.teller===tVal);
+  if(tVal){
+   const sHit=stories.filter(x=>match(x)&&(!gVal||(x.storyGroup||'muu')===gVal)).sort((a,b)=>a.title.localeCompare(b.title,'et'));
+   const mHit=gVal?[]:memories.filter(match).sort((a,b)=>(+a.order||0)-(+b.order||0)||a.title.localeCompare(b.title,'et'));
+   const total=sHit.length+mHit.length;
+   if(fc)fc.textContent=total+(total===1?' kirje':' kirjet');
+   const out=[];
+   if(sHit.length)out.push(`<div class="folk-g"><h3>Lood <small>${sHit.length}</small></h3>${sHit.map(card).join('')}</div>`);
+   if(mHit.length)out.push(`<div class="folk-g"><h3>Mälestused ja päevikud <small>${mHit.length}</small></h3>${mHit.map(card).join('')}</div>`);
+   $('folk').innerHTML=out.join('')||'<p class="folk-empty">Ühtegi sobivat kirjet ei leitud.</p>';
+   return;
+  }
+  const sHit=stories.filter(x=>match(x)&&(!gVal||(x.storyGroup||'muu')===gVal));
+  if(fc)fc.textContent=sHit.length+(sHit.length===1?' lugu':' lugu');
+  $('folk').innerHTML=FG.map(([k,t])=>{
+   if(gVal&&gVal!==k)return'';
+   const a=sHit.filter(x=>(x.storyGroup||'muu')===k).sort((x,y)=>x.title.localeCompare(y.title,'et'));
+   return a.length?`<div class="folk-g"><h3>${grpLabel[k]||t} <small>${a.length}</small></h3>${a.map(card).join('')}</div>`:'';
+  }).join('')||'<p class="folk-empty">Ühtegi sobivat lugu ei leitud.</p>';
+ };
+ if(fg&&fp&&ft){
+  fg.onchange=fp.onchange=ft.onchange=draw;
+  if(fr)fr.onclick=()=>{fg.value=fp.value=ft.value='';draw()};
+ }
+ draw();
+}
 }
