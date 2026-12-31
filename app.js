@@ -124,7 +124,7 @@ const pr=p=>p.parent||(p.line==='risthein'?(+p.order>=10?'s61':+p.order===3?'g1'
 const mo=p=>{const f=pr(p);if(!f)return'';if(p.mother&&p.mother!==f&&P(p.mother))return p.mother;if(MO[p.id])return MO[p.id];if(f==='rtja')return'rtwife';if(f==='p3')return'u61';if(f==='p5')return'w5';if(f==='s61')return'g3';if(f==='g1')return'g2';if(f==='l2')return'l5';return''},pars=i=>{const p=P(i);return p?[pr(p),mo(p)].filter(x=>x&&P(x)):[]};
 window.FAM={pars,sp,kd};
 /* oletuslikud esiisad: ainult suure puu paigutuses, mitte pereandmetes */
-const GP={r3:'zm',zm:'u60',r2:'u60',v1:'u60',u58:'u60',u60:'r4',r4:'r5',u90:'r5',r5:'u59',u89:'r5'},GC=['u59','r5','r4','u60','zm'],lp=p=>pr(p)||(GP[p.id]&&P(GP[p.id])?GP[p.id]:''),lk=i=>S.people.filter(q=>lp(q)===i).sort((a,b)=>((+a.y1||9999)-(+b.y1||9999))||((+a.order||0)-(+b.order||0))),RT=()=>P('u59')?'u59':'r3';
+const GP={r3:'zm',zm:'u60',r2:'u60',v1:'u60',u58:'u60',u60:'r4',r4:'r5',u90:'r5',r5:'u59',u89:'r5'},GC=['u59','r5','r4','u60','zm'],lp=p=>(p.lay&&rt!=='h1'&&P(p.lay)?p.lay:pr(p))||(GP[p.id]&&P(GP[p.id])?GP[p.id]:''),lk=i=>S.people.filter(q=>lp(q)===i).sort((a,b)=>((+a.y1||9999)-(+b.y1||9999))||((+a.order||0)-(+b.order||0))),RT=()=>P('u59')?'u59':'r3';
 // Pükso Jaagu meesliin on märgitud isikute kaupa. Nimest ega pildist sugu ei tuletata.
 $('ckv').querySelector('label').insertAdjacentHTML('beforebegin','<label><input type="checkbox" data-hi="male"><span>Ainult Pükso Jaagu meesliin<small>Isalt pojale kulgevad harud Y-DNA võrdluseks. Kaasas on ka kontrollimata seosed. Haplogruppi see ei kinnita.</small></span></label>');
 const HI={sp:0,dead:0,kid:0,un:0,gen:0};try{Object.assign(HI,JSON.parse(localStorage.getItem('puu')||'{}'))}catch{}
@@ -154,7 +154,7 @@ const broo=(p,hs)=>`<g class="br"><circle class="rg" r="42"/><circle class="rt" 
 const W=138,H=196,SPX=122;let rt='u59',op=new Set,sel=null,k=1,x=0,y=0,ps={},ed=[],bx=null,an=0;
 const CV=$('cv'),low=matchMedia('(prefers-reduced-motion:reduce)');
 const mainIds=()=>line('main').map(p=>p.id),cnt=i=>lv(i).reduce((s,q)=>s+1+cnt(q.id),0),upto=i=>{const a=[];let p=P(i),n=0;while(p&&n++<30){a.push(p.id);p=P(lp(p))}return a};
-const defo=()=>{op=new Set(rt===RT()?[...GC,...mainIds(),'s46','s52']:[rt]);if(rt!==RT()&&cnt(rt)<60){const g=i=>{op.add(i);lk(i).forEach(q=>g(q.id))};g(rt)}};
+const defo=()=>{op=new Set(rt===RT()?[...GC,...mainIds(),'s46','s52',...(window.PERE?.open?['s71','s72','vAndo']:[])]:[rt]);if(rt!==RT()&&cnt(rt)<60){const g=i=>{op.add(i);lk(i).forEach(q=>g(q.id))};g(rt)}};
 /* paigutus: iga haru kontuur, harud nihutatakse kokku */
 function lay(){ps={};ed=[];const MI=new Set([...GC,...mainIds(),...mainIds().flatMap(sp).concat(sp('s61')).flatMap(upto)]);const f=(i,d)=>{const sps=HI.male?[]:d===0||P(i)?sp(i).filter(s=>!(HI.sp&&!KEEP.has(s))&&!(P(s)&&top(s)?.id===rt&&ps[s])):[],w=W+sps.length*SPX,ks=op.has(i)?lv(i):[],n={i,d,sps,w,ks:[],L:[0],R:[w]};
   if(ks.length){let L=[],R=[],at=0;for(const q of ks){const c=f(q.id,d+1);let o=0;if(n.ks.length){o=-1e9;for(let j=0;j<Math.min(R.length,c.L.length);j++)o=Math.max(o,R[j]-c.L[j])}c.o=o;n.ks.push(c);c.L.forEach((v,j)=>{L[j]=Math.min(L[j]??1e9,v+o);R[j]=Math.max(R[j]??-1e9,c.R[j]+o)})}
