@@ -74,6 +74,16 @@ function formatFile(source) {
   return { formatted, originalData, reparsedData };
 }
 
+function checkRequiredRuntimeExports(source) {
+  const missing = [];
+  if (!/\bwindow\.DATA\s*=/.test(source)) missing.push("window.DATA");
+  if (!/\bwindow\.PIC\s*=/.test(source)) missing.push("window.PIC=");
+  if (!/document\.addEventListener\(\s*['"]error['"]/.test(source)) missing.push("image error listener (document.addEventListener('error',...))");
+  if (missing.length) {
+    throw new Error(`Missing required data.js runtime export(s): ${missing.join(", ")}`);
+  }
+}
+
 const args = process.argv.slice(2);
 const inputPath = args[0];
 if (!inputPath) {
@@ -85,11 +95,12 @@ const { formatted, originalData } = formatFile(raw);
 const lineCount = formatted.split("\n").length;
 
 if (args.includes("--check")) {
+  checkRequiredRuntimeExports(raw);
   if (raw !== formatted) {
     console.error(`NOT formatted: ${inputPath} (${raw.split("\n").length} lines vs expected ${lineCount} lines)`);
     process.exit(1);
   }
-  console.log(`OK: ${inputPath} is formatted (${lineCount} lines) and parses identically.`);
+  console.log(`OK: ${inputPath} is formatted (${lineCount} lines), runtime exports present, and parses identically.`);
 } else if (args.includes("--write")) {
   fs.writeFileSync(inputPath, formatted, "utf8");
   console.log(`Wrote ${inputPath}: ${lineCount} lines, deepStrictEqual passed (${Object.keys(originalData).length} top-level keys).`);

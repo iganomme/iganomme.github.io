@@ -226,6 +226,18 @@ body[data-page=sugupuu] #ck.emb{height:max(480px,calc(100dvh - 134px))}@media(ma
  .trail>summary{font-size:17px;padding:12px 2px}
 }
 .folk-g{margin-top:26px}.folk-g:first-child{margin-top:10px}.folk-g>h3{font-size:22px;margin:0 0 10px}.folk-g>h3 small{font-weight:400;font-size:15px;color:var(--soft);margin-left:4px}
+.folk-fil{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px;margin:0 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.folk-fil label{display:grid;gap:4px;font-size:14.5px;font-weight:600;color:var(--soft);flex:1 1 180px;max-width:260px}
+.folk-fil select{font-size:16px;font-weight:400;color:var(--ink);padding:8px 10px;min-height:44px;border:1.5px solid var(--soft);border-radius:4px;background:var(--bg);width:100%}
+.folk-cnt{font-size:15px;color:var(--soft);margin-left:auto;padding-bottom:10px;white-space:nowrap}
+.folk-kind{display:inline-block;font:600 13px/1.4 "Source Sans 3",sans-serif;padding:1px 8px;border-radius:3px;margin-left:6px;vertical-align:1px;border:1px solid var(--line);color:var(--soft);background:var(--bg);white-space:nowrap}
+.folk-meta{margin-top:10px}
+.folk-empty{color:var(--soft);padding:16px 0}
+@media(max-width:620px){
+ .folk-fil{gap:10px}
+ .folk-fil label{flex:1 1 100%;max-width:none}
+ .folk-cnt{margin-left:0;padding-bottom:0;width:100%}
+}
 
 
 /* Ajakaart ja lehe „Kohad ja nimed“ viimistlus */
