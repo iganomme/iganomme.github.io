@@ -589,3 +589,4 @@ body[data-page="kohad"] #vl .vf2 .hit{outline:2px solid var(--red);outline-offse
 #pv figcaption{min-height:4.2em}.pv-n{display:flex;gap:8px;margin-top:6px}.pv-n button{min-width:44px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:none;color:inherit;font:600 16px/1 "Source Sans 3",sans-serif;cursor:pointer}
 .kuj h4{margin:16px 0 4px}.kuj ul{list-style:none;margin:0;padding:0}.kuj li{padding:4px 0}.kuj small{color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.pv-b img.in{animation:none}}
+#pv img{aspect-ratio:4/3;max-height:none}
