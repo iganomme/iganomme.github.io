@@ -51,7 +51,7 @@ Open http://127.0.0.1:8000/ and check affected views at desktop and mobile width
   | Pükso Jaak | r3 |
 
 - `app.js` powers the tree in `sugupuu.html` and the section-based `uurimus.html` (Uurimus). Inspect `#gap`, its `links` content and `#spec` alongside the profiles. Preserve section anchors and visibility logic.
-- `kohad.html` already loads local `leaflet.js`, `leaflet.css` and `map.js`. Extend this map. Shared styling lives in `style.css`. The root also contains `isaliin.html`, `suguvosa.html`, `404.html`, a favicon and local map and relief JPEGs. Many photos use shared Google Drive IDs.
+- `atlas.html` (Kaart) holds every map behind three buttons: `kaart.js` (homes and manors) and, loaded only when its tab is opened, `data.js`, `app.js` and `map.js` (landmarks and old shoreline). The old-map gallery reads `vanad-kaardid.js`, one record per map; add new plans there. `kohad.html` and `muistised.html` only redirect there. Old spellings (`site.vars`) are searched in `inimesed.html` and shown on profiles. Shared styling lives in `style.css`. The root also contains `isaliin.html`, `suguvosa.html`, `404.html`, a favicon and local map and relief JPEGs. Many photos use shared Google Drive IDs.
 
 ## Evidence and privacy
 
