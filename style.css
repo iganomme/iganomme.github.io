@@ -590,3 +590,4 @@ body[data-page="kohad"] #vl .vf2 .hit{outline:2px solid var(--red);outline-offse
 .kuj h4{margin:16px 0 4px}.kuj ul{list-style:none;margin:0;padding:0}.kuj li{padding:4px 0}.kuj small{color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.pv-b img.in{animation:none}}
 #pv img{aspect-ratio:4/3;max-height:none}
+.anc h4{margin:16px 0 4px}.anc ul{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}.anc li{padding:4px 0;break-inside:avoid}.anc small{color:var(--soft)}@media(max-width:620px){.anc ul{columns:1}}
