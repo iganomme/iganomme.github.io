@@ -42,7 +42,7 @@ const labels=()=>{lab.clearLayers();const s=S[n],box=[],sz=map.getSize(),hit=r=>
  const R=F.map(f=>({f,g:own(f.properties.name,s.y)})).sort((a,b)=>(b.f.properties.name===s.m)-(a.f.properties.name===s.m)||!!b.g-!!a.g||b.f.properties.area-a.f.properties.area);
  for(const{f,g}of R){const p=f.properties,me=p.name===s.m;const show=s.y<1919?g:s.st&&g==='riik';if(!me&&!show&&sz.x<700)continue;put([p.label[1],p.label[0]],mn(p.name),s.y<1919&&g?nm(g,s.y):'',me?'hot':show?'':'dim')}};
 const show=(i,fly=true)=>{n=Math.max(0,Math.min(S.length-1,i));const s=S[n];
- $('k-y').textContent=s.l;$('k-t').textContent=s.t;$('k-x').innerHTML=rich(s.x);const g=s.m&&own(s.m,s.y);$('k-o').innerHTML=s.m?`Mõis: <b>${h(mn(s.m))}</b>${g?`<br>Omanik: <b>${h(nm(g,s.y))}</b>`:''}`:'';$('k-o').hidden=!s.m;
+ $('k-y').textContent=s.l;$('k-t').textContent=s.t;$('k-x').innerHTML=rich(s.x);const g=s.m&&own(s.m,s.y);$('k-o').innerHTML=s.m?`Mõis: <b>${h(mn(s.m))}</b>${g?`<br>Omanik: <b>${h(nm(g,s.y))}</b>`:''}`:'';$('k-o').hidden=!s.m;const vg={2:'ketu',3:'ubina',4:'ubina',5:'laukna',9:'laukna',10:'ubina'}[n+1];$('k-v').hidden=!vg;$('k-vb').onclick=()=>window.KAART.vanad(vg);
  $('k-prev').disabled=!n;$('k-next').disabled=n===S.length-1;$('k-next').textContent=n===S.length-1?'Lõpp':'Edasi';
  [...$('k-years').children].forEach((b,j)=>{b.setAttribute('aria-current',j===n?'step':'false');b.classList.toggle('done',j<n)});const a=$('k-years').children[n],w=$('k-years');w.scrollTo({left:a.offsetLeft-w.clientWidth/2+a.offsetWidth/2,behavior:low?'auto':'smooth'});
  if(!map)return;map.closePopup();tiles(!!s.farms||want);$('k-today').hidden=!!s.farms;lyr.setStyle(manorStyle);const me=lyr.getLayers().find(q=>q.feature.properties.name===s.m);me?.bringToFront();
@@ -64,5 +64,35 @@ try{const CRS=L.extend({},L.CRS.Simple,{projection:L.Projection.LonLat,transform
 }catch(e){console.error(e);map=null;$('k-map').textContent='Kaarti ei saanud näidata. Lood on siin all alles.'}
 $('k-years').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};$('k-prev').onclick=()=>show(n-1);$('k-next').onclick=()=>show(n+1);
 $('k-map').parentNode.addEventListener('keydown',e=>{if(e.target.closest('.leaflet-container'))return;if(e.key==='ArrowRight')show(n+1);if(e.key==='ArrowLeft')show(n-1)});
-show((+location.hash.slice(1)||3)-1,false);window.KAART={show,S};
+const H0=window.H0||'',koht=new URLSearchParams(location.search).get('koht'),V={pere:$('v-pere'),muistised:$('v-muistised'),vanad:$('v-vanad')},TB=[...document.querySelectorAll('.k-tabs button')];
+const load=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.body.append(s)});let ready=null,view='pere';
+/* Muististe kaardi andmed on suured, seepärast laaditakse need alles siis, kui see kaart avatakse. */
+const old=()=>ready??=(async()=>{for(const u of['data.js?v=84','app.js?v=51','map.js?v=48'])await load(u);$('v-wait').hidden=true;
+ const R=window.DATA.site.vars.rows.filter(e=>e.g==='Mõisad, külad ja kihelkonnad');$('kn').innerHTML=R.map(e=>`<details><summary><b>${h(e.n)}</b><time>${e.v.length}</time></summary><div>${e.k?`<p>${h(e.k)}</p>`:''}<ul>${e.v.map(v=>`<li>${/^https?:/.test(v.u||'')?`<a href="${h(v.u)}" target="_blank" rel="noopener">${h(v.f)}</a>`:h(v.f)} <small>${h([v.y,v.l,v.s].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul></div></details>`).join('');$('kohanimed').hidden=false})().catch(e=>{console.error(e);ready=null;$('v-wait').hidden=false;$('v-wait').textContent='Kaarti ei saanud laadida. Laadi leht uuesti.'});
+const pick=(v,url=true)=>{view=v;for(const k in V)V[k].hidden=k!==v;TB.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kaart===v)));if(v==='muistised')old();else if(v==='pere'){map?.invalidateSize();show(n,false)}if(url)try{history.replaceState(null,'',v==='pere'?'#'+(n+1):'#'+v)}catch{}};
+/* Vanade kaartide kogu */
+const M=window.VANAD_KAARDID||[],GN=[['','Kõik'],['ubina','Übina ja Tolli'],['laukna','Laukna ja Iganõmme'],['ketu','Ketu ja Kullamaa'],['muu','Mujal']],dlg=$('g-dlg'),TAG={'Tõestatud':0,'Tõenäoline':1,'Jälg':2};let gf='',gi=0;
+const text=s=>rich(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n\n').map(p=>`<p>${p}</p>`).join(''),list=()=>M.filter(m=>!gf||m.g===gf);
+const grid=()=>{$('g-chips').innerHTML=GN.map(([k,t])=>`<button type="button" data-g="${k}" aria-pressed="${k===gf}">${t} <small>${k?M.filter(m=>m.g===k).length:M.length}</small></button>`).join('');
+ $('g-grid').innerHTML=list().map(m=>`<li><button type="button" data-id="${m.id}"><span class="g-im"><img loading="lazy" decoding="async" src="${h(m.i[0])}" alt=""></span><span class="g-c"><i>${h(m.y)}</i><b>${h(m.t)}</b><span>${h(m.s)}</span></span></button></li>`).join('')};
+const pic=u=>{const p=$('g-pic');p.classList.remove('big');$('g-img').src=u;[...$('g-th').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.u===u)))};
+const open=id=>{let L=list();gi=L.findIndex(m=>m.id===id);if(gi<0){gf='';grid();L=list();gi=L.findIndex(m=>m.id===id)}const m=L[gi];if(!m)return;
+ $('g-y').textContent=m.y;$('g-t').textContent=m.t;$('g-x1').innerHTML=`<span class="tag c${TAG[m.c]}">${h(m.c)}</span>`+text(m.x);$('g-src').textContent=m.r;
+ $('g-l').innerHTML=m.l.map(([t,u])=>`<a href="${h(u)}" target="_blank" rel="noopener">${h(t)}</a>`).join('')+(m.k?`<button type="button" data-k="${m.k}">Näita pere kodude kaardil</button>`:'');
+ $('g-img').alt=m.t+', '+m.y;$('g-th').innerHTML=m.i.length>1?m.i.map((u,i)=>`<button type="button" data-u="${h(u)}" aria-label="Pilt ${i+1}"><img src="${h(u)}" alt=""></button>`).join(''):'';pic(m.i[0]);if(!dlg.open)dlg.showModal();dlg.scrollTop=0;try{history.replaceState(null,'','#'+m.id)}catch{}};
+$('g-chips').onclick=e=>{const b=e.target.closest('[data-g]');if(b){gf=b.dataset.g;grid();$('g-chips').querySelector('[aria-pressed=true]').focus()}};
+$('g-grid').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)};
+$('g-th').onclick=e=>{const b=e.target.closest('[data-u]');if(b)pic(b.dataset.u)};
+$('g-pic').onclick=e=>{const p=$('g-pic'),r=$('g-img').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;p.classList.toggle('big');if(p.classList.contains('big')){p.scrollLeft=x*p.scrollWidth-p.clientWidth/2;p.scrollTop=y*p.scrollHeight-p.clientHeight/2}};
+$('g-l').onclick=e=>{const b=e.target.closest('[data-k]');if(b){n=+b.dataset.k-1;dlg.close();pick('pere');scrollTo(0,0)}};
+const step=d=>{const L=list();open(L[(gi+d+L.length)%L.length].id)};$('g-prev').onclick=()=>step(-1);$('g-next').onclick=()=>step(1);$('g-x').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});dlg.addEventListener('close',()=>{$('g-img').removeAttribute('src');if(view==='vanad')try{history.replaceState(null,'','#vanad')}catch{}});
+const vanad=g=>{gf=g||'';grid();pick('vanad');scrollTo(0,0)};grid();
+TB.forEach(b=>b.onclick=()=>pick(b.dataset.kaart));
+show((+H0||3)-1,false);window.KAART={show,S,pick,vanad,open};
+const gm=M.find(m=>m.id===H0),tgt=H0&&!+H0&&document.getElementById(H0),inM=!!tgt&&V.muistised.contains(tgt);
+if(gm||H0==='vanad'||H0==='vanad-kaardid'){pick('vanad',false);if(gm)open(gm.id)}else if(koht||H0==='muistised'||inM)pick('muistised',false);
+if(!+H0&&H0&&!gm)try{history.replaceState(null,'','#'+H0)}catch{}
+if(inM){if(tgt.tagName==='DETAILS')tgt.open=true;old().then(()=>setTimeout(()=>tgt.scrollIntoView(),400))}
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(M.some(m=>m.id===k)){pick('vanad',false);open(k)}else if(V[k])pick(k,false);else if(+k){n=+k-1;pick('pere',false)}});
 })();
