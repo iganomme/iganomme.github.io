@@ -5,6 +5,10 @@ const $=i=>document.getElementById(i),box=$('tmg');if(!box||!window.L)return;
 const h=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const K={f:'Suguvõsa talud',m:'Mõisad',c:'Kirikud',v:'Külad',l:'Linnused',k:'Matmispaigad',h:'Pühad paigad',a:'Asulakohad',g:'Pelgupaigad',r:'Muud leiud'};
 const K1={f:'Suguvõsa talu',m:'Mõis',c:'Kirik',v:'Küla',l:'Linnus',k:'Matmispaik',h:'Püha paik',a:'Asulakoht',g:'Pelgupaik',r:'Leid maastikul'};
+const KT={f:'Perekonnaloos mainitud talu või veskikoht.',m:'Piirkonna mõisakeskus, mille alla talud ja vakused kuulusid.',c:'Kihelkonnakirik, mille meetrikates on talletatud eluloolised kanded.',v:'Ajalooline küla või asustusüksus.',l:'Muinas- või keskaegne kindlustatud paik kõrgendikul või jõesaarel.',k:'Kivikalme, vana külakalmistu või katkuaja matmiskoht.',h:'Looduslik pühapaik: hiis, ohvrikivi, ohvripuu või raviallikas.',a:'Muistse või keskaegse küla elupaiga kultuurkiht.',g:'Raba- või metsapelgupaik, kuhu varjuti sõja ja rüüsteretkede ajal.',r:'Reljeefilt või pärimusest tuntud vana tee, taluase või loodusmärk.'};
+const REFS=[['Pükso (Übina keskpunkt)',6522490,517860],['Ketu (Tolli)',6522425,516370],['Ketu (Kullametsa)',6525897,508728]];
+const fmtDist=m=>m<40?'sama koht':m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+const distText=p=>REFS.map(([n,N,E])=>`${n}: ${fmtDist(Math.hypot(p.N-N,p.E-E))}`).join(' · ');
 const G={r:'M10.500 3a7.500 7.500 0 1 0 4.600 13.400l5 5 2-2-5-5A7.500 7.500 0 0 0 10.500 3zm0 3a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9z',f:'M12 3L2 12h3v9h5v-6h4v6h5v-9h3z',m:'M12 2L2 8v2h20V8zM4 12h3v7H4zM10.500 12h3v7h-3zM17 12h3v7h-3zM2 20h20v2H2z',c:'M10.500 1h3v3h3v3h-3v3l6 4v8h-5v-5h-5v5h-5v-8l6-4V7h-3V4h3z',v:'M7 6l-5 5h1.500v8h7v-8H12zM17 9l-4 4h1.200v6h5.600v-6H21z',l:'M3 4h4v3h3V4h4v3h3V4h4v7l-2 2v8H5v-8l-2-2z',k:'M2 19c1-8 5-12 10-12s9 4 10 12zM11 1h2v2h2v2h-2v3h-2V5H9V3h2z',h:'M12 2c5 0 8 3.500 8 7.500S17 16 13.300 16v6h-2.600v-6C7 16 4 13.500 4 9.500S7 2 12 2z',a:'M12 4L3 20h18zM12 11l3.500 7h-7z',g:'M12 2L3 6v6c0 5 4 8.500 9 10 5-1.500 9-5 9-10V6z'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${G[k]}"/></svg>`;
 
@@ -368,9 +372,9 @@ function pick(i,fly,forceYear=false){
  const sheet=$('tmx');sheet.dataset.ref=String(reference);
  const imgAlt=p.ia?h(p.ia):p.k==='r'?'Maapinna reljeef: '+h(p.n):p.vk?'Väljalõige vanast kaardist: '+h(p.vk[0]):h(p.n);
  sheet.innerHTML=`<div class="tmx-top"><span class="kd k-${p.k}"><span class="gi">${ico(p.k)}</span>${h(K1[p.k])}${p.yr?' · '+h(p.yr):''}</span><button type="button" class="tmx-x" aria-label="Sulge">×</button></div>`+
-  `<h3>${h(p.n)}</h3>`+(reference?'<p class="tmx-u">Orientiir teisest ajast; ei tõenda selle paiga olemasolu valitud ajastul.</p>':'')+`<p>${h(p.t)}</p>`+
+  `<h3>${h(p.n)}</h3>`+(KT[p.k]?`<p class="tmx-kt">${h(KT[p.k])}</p>`:'')+(reference?'<p class="tmx-u">Orientiir teisest ajast; ei tõenda selle paiga olemasolu valitud ajastul.</p>':'')+`<p>${h(p.t)}</p>`+
   (p.u===1?'<p class="tmx-u">Asukoht või vanus on ligikaudne.</p>':'')+
-  (p.tn||p.vk?`<dl>${p.tn?`<dt>Täna</dt><dd>${h(p.tn)}</dd>`:''}${p.vk?`<dt>Vanimal kaardil</dt><dd>${p.vk[2]?`„${h(p.vk[0])}“, <a href="${h(p.vk[2])}" target="_blank" rel="noopener">${h(p.vk[1])}</a>`:(p.vk[0]?`„${h(p.vk[0])}“, `:'')+h(p.vk[1])}</dd>`:''}</dl>`:'')+
+  `<dl><dt>Kaugus taludest</dt><dd>${h(distText(p))}</dd>${p.tn?`<dt>Täna</dt><dd>${h(p.tn)}</dd>`:''}${p.vk?`<dt>Vanimal kaardil</dt><dd>${p.vk[2]?`„${h(p.vk[0])}“, <a href="${h(p.vk[2])}" target="_blank" rel="noopener">${h(p.vk[1])}</a>`:(p.vk[0]?`„${h(p.vk[0])}“, `:'')+h(p.vk[1])}</dd>`:''}</dl>`+
   (p.im?`<a class="im" href="${h(p.il||p.im)}" target="_blank" rel="noopener"><img src="${h(p.im)}" loading="lazy" alt="${imgAlt}">${p.ir?`<small>Foto: ${h(p.ir)}</small>`:''}</a>`:'')+
   `<div class="ac"><button type="button" class="ac-main" data-z>Vaata lähedalt</button>${reference?`<button type="button" data-era>Mine aastasse ${a}</button>`:''}${(p.w||[]).map(w=>`<a class="w" href="inimene.html?id=${h(w[0])}">${h(w[1])}</a>`).join('')}${p.l?`<a href="${h(p.l)}" target="_blank" rel="noopener">${h(p.ln||'Muististe register')}</a>`:''}</div>`;
  sheet.hidden=false;
@@ -398,7 +402,7 @@ function searchPlaces(){
 function keys(){
  const el=$('tml');if(!el)return;
  if(!el.firstChild){
-  el.innerHTML=Object.entries(K).map(([k,n])=>`<button type="button" class="t k-${k}" data-k="${k}" aria-pressed="${!off.has(k)}"><span class="gi">${ico(k)}</span><span>${n}</span></button>`).join('');
+  el.innerHTML=Object.entries(K).map(([k,n])=>`<button type="button" class="t k-${k}" data-k="${k}" title="${h(KT[k]||'')}" aria-pressed="${!off.has(k)}"><span class="gi">${ico(k)}</span><span>${n}</span></button>`).join('');
  }else{
   el.querySelectorAll('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(!off.has(b.dataset.k))));
  }
